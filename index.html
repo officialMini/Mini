@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#08090b">
 <title>Mini</title>
 <style>
 :root{color-scheme:dark;--bg:#08090b;--panel:#0d0e11;--panel2:#191a1f;--line:#25262b;--text:#f4f4f5;--muted:#8b8d96;--accent:#f4f4f5}
@@ -135,6 +135,53 @@ body{background:#fff;color:#171717}
 .copy-code:hover{background:#eee}
 .code-card pre{color:#222}
 @media(max-width:700px){#sidebar{background:#fff;box-shadow:10px 0 40px #00000018}#shade.show{background:#0005}}
+
+
+/* Dark Grok-inspired Mini interface */
+:root{color-scheme:dark;--bg:#08090b;--panel:#0d0e11;--panel2:#17191e;--line:#252830;--text:#f4f4f5;--muted:#9296a0;--accent:#f4f4f5}
+body{background:#08090b;color:#f4f4f5}
+#sidebar{background:#0b0c0f;border-right:1px solid #202126}
+.brand-mark{background:#f4f4f5;color:#08090b;border:0;border-radius:50%;font-weight:800}
+.icon-btn{color:#aeb3bf}
+.icon-btn:hover,.side-link:hover{background:#1b1e26;color:#fff}
+#newChat{background:#191c23;border:1px solid #30343e;color:#f2f3f6}
+#newChat:hover{background:#222631}
+.side-label{color:#777e8c}
+.chat-open{color:#b9bdc7}
+.chat-open:hover,.chat-open.active{background:#1c2029;color:#fff}
+.chat-delete{color:#717887}
+.chat-delete:hover{background:#252a34;color:white}
+.side-bottom{border-top:1px solid #252830;color:#777e8c}
+#topbar{background:#08090b;border-bottom:1px solid #202126}
+#chatTitle{color:#c4c8d1}
+#modelTag{border:1px solid #30343e;color:#aeb4c1;background:transparent}
+#messages{background:#08090b}
+.welcome-mark{background:#171a20;color:#f4f4f5;border:1px solid #343b48;border-radius:50%;box-shadow:0 0 45px #91a9d51a}
+.welcome h1{color:#f4f4f5;font-weight:650}
+.welcome p{color:#9298a5}
+.suggestion{background:#11141a;border:1px solid #2b303a;color:#bfc5d1}
+.suggestion:hover{background:#202530;color:#fff}
+.avatar{background:#171b23;color:#e5eaf3;border:1px solid #3a414d;border-radius:50%}
+.bubble{color:#e4e6eb}
+.user .bubble{background:#20242d;color:#f2f3f6;border:1px solid #303541;border-radius:16px;border-bottom-right-radius:5px}
+.assistant .bubble{color:#e4e6eb}
+.typing i{background:#aeb8c9}
+#composer-area{background:linear-gradient(180deg,transparent,#090a0d 18%)}
+#personality-row{color:#858c9a}
+#personality{background:#11141a;color:#bfc5d1;border:1px solid #292e38}
+#composer{background:#17181c;border:1px solid #34353a;border-radius:22px;box-shadow:0 8px 35px #0005}
+#composer:focus-within{border-color:#596477;box-shadow:0 0 0 2px #91a9d512,0 8px 35px #0005}
+#prompt{color:#f4f5f7}
+#prompt::placeholder{color:#777f8e}
+#send{background:#f1f1f2;color:#111216}
+#send:hover{background:#fff}
+#disclaimer{color:#747b88}
+.code-card{border:1px solid #343a46;background:#0d0f14}
+.code-head{background:#171a22;border-bottom:1px solid #303541;color:#aeb6c5}
+.copy-code{border:1px solid #3a414d;background:#20242d;color:#e4e8ef}
+.copy-code:hover{background:#303746}
+.code-card pre{color:#e6eaf2}
+@media(max-width:700px){#sidebar{background:#0b0c0f;box-shadow:10px 0 40px #0009}#shade.show{background:#0009}}
 
 </style>
 </head>
