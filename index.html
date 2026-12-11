@@ -262,12 +262,65 @@ let showAll=false;
 function renderList(){chatListEl.innerHTML="";const q=searchEl.value.trim().toLowerCase();const list=chats.filter(c=>c.messages.length&&(!q||c.title.toLowerCase().includes(q))).sort((a,b)=>b.updated-a.updated);const shown=showAll?list:list.slice(0,5);const more=$("showMore");more.hidden=list.length<=5;more.textContent=showAll?"Show less":"Show more";shown.forEach(c=>{const row=document.createElement("div");row.className="chat-row";const b=document.createElement("button");b.className="chat-open"+(c.id===activeId?" active":"");b.textContent=c.title;b.onclick=()=>{if(busy)return;activeId=c.id;render();closeSide()};const d=document.createElement("button");d.className="chat-more";d.textContent="•••";d.setAttribute("aria-label","Delete chat");d.onclick=()=>{if(busy||!confirm("Delete this chat?"))return;chats=chats.filter(x=>x.id!==c.id);if(activeId===c.id)newChat();else{save();renderList()}};row.append(b,d);chatListEl.append(row)})}
 function scrollDown(){messagesEl.scrollTop=messagesEl.scrollHeight}
 function addBubble(text,role){mainEl.classList.remove("empty");const row=document.createElement("div");row.className="msg "+role;const b=document.createElement("div");b.className="bubble";if(role==="assistant")renderRich(b,text);else b.textContent=text;row.append(b);messagesEl.append(row);scrollDown();return b}
-function runKind(l){l=(l||"").toLowerCase();return["js","javascript","node"].includes(l)?"js":l==="html"?"html":["python","py","python3"].includes(l)?"py":null}
+function runKind(l){
+ l=(l||"").trim().toLowerCase().replace(/^\./,"");
+ if(["js","javascript","ecmascript"].includes(l))return "js";
+ if(["html","htm"].includes(l))return "html";
+ if(["css"].includes(l))return "css";
+ if(["python","py","python3"].includes(l))return "py";
+ if(["json"].includes(l))return "json";
+ return null;
+}
 const waiters={};let pyP=null;
-window.addEventListener("message",e=>{const d=e.data;if(d&&d.mini&&waiters[d.mini])waiters[d.mini](d.t)});
+window.addEventListener("message",e=>{const d=e.data;if(d&&d.mini&&waiters[d.mini])waiters[d.mini](String(d.t??""))});
 function clearOut(card){card.querySelectorAll(".code-out,.code-frame").forEach(x=>x.remove())}
-function loadPy(){if(!pyP)pyP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";sc.onload=()=>loadPyodide().then(res,rej);sc.onerror=()=>rej(new Error("Couldn't load Python (check your connection)"));document.head.append(sc)}).catch(e=>{pyP=null;throw e});return pyP}
-async function runCode(kind,src,card,btn){clearOut(card);if(kind==="html"){const f=document.createElement("iframe");f.className="code-frame";f.setAttribute("sandbox","allow-scripts");f.srcdoc=src;card.append(f);return}const out=document.createElement("div");out.className="code-out";card.append(out);const add=t=>{out.textContent+=(out.textContent?"\n":"")+t};btn.disabled=true;if(kind==="js"){const id=makeId();waiters[id]=add;const f=document.createElement("iframe");f.style.display="none";f.setAttribute("sandbox","allow-scripts");f.srcdoc='<script>const S=t=>parent.postMessage({mini:"'+id+'",t},"*");const F=x=>{try{return typeof x==="object"?JSON.stringify(x):String(x)}catch{return String(x)}};["log","info","warn","error"].forEach(k=>console[k]=(...a)=>S(a.map(F).join(" ")));window.onerror=m=>S("Error: "+m);window.onunhandledrejection=e=>S("Error: "+(e.reason&&e.reason.message||e.reason));try{'+src.replace(/<\/script/gi,"<\\/script")+'\n}catch(e){S("Error: "+e.message)}<\/script>';document.body.append(f);setTimeout(()=>{if(!out.textContent)out.textContent="(finished with no output)";f.remove();delete waiters[id];btn.disabled=false},3000);return}out.textContent="Loading Python…";try{const py=await loadPy();out.textContent="";py.setStdout({batched:add});py.setStderr({batched:add});await py.runPythonAsync(src);if(!out.textContent)out.textContent="(finished with no output)"}catch(e){add(String(e.message||e).split("\n").slice(-4).join("\n"))}btn.disabled=false}
+function loadPy(){
+ if(!pyP)pyP=new Promise((res,rej)=>{
+  const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+  sc.onload=()=>loadPyodide().then(res,rej);sc.onerror=()=>rej(new Error("Couldn't load Python. Check your internet connection and try again."));
+  document.head.append(sc)
+ }).catch(e=>{pyP=null;throw e});
+ return pyP
+}
+async function runCode(kind,src,card,btn){
+ clearOut(card);btn.disabled=true;btn.textContent="Running…";
+ const out=document.createElement("div");out.className="code-out";card.append(out);
+ const add=t=>{out.textContent+=(out.textContent?"\n":"")+t;out.scrollTop=out.scrollHeight};
+ try{
+  if(kind==="html"){
+   const frame=document.createElement("iframe");frame.className="code-frame";frame.title="HTML code preview";frame.setAttribute("sandbox","allow-scripts");frame.srcdoc=src;card.append(frame);add("HTML preview loaded below.");return;
+  }
+  if(kind==="css"){
+   const frame=document.createElement("iframe");frame.className="code-frame";frame.title="CSS preview";frame.setAttribute("sandbox","allow-scripts");
+   const safeCss=src.replace(/<\/style/gi,"<\\/style");
+   frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;padding:24px;background:#f5f5f5}.demo{max-width:440px;margin:20px auto;padding:24px;border-radius:16px;background:white;box-shadow:0 4px 20px #0002}.demo button{padding:10px 16px;border:0;border-radius:9px;background:#286de0;color:white}</style><style>'+safeCss+'</style></head><body><main class="demo"><h1>CSS preview</h1><p>This is sample content for testing your styles.</p><button>Example button</button></main></body></html>';
+   card.append(frame);add("CSS applied to the sample preview below.");return;
+  }
+  if(kind==="json"){
+   const parsed=JSON.parse(src);out.textContent=JSON.stringify(parsed,null,2);return;
+  }
+  if(kind==="js"){
+   const id=makeId();let finished=false;
+   const cleanup=()=>{if(finished)return;finished=true;clearTimeout(timer);delete waiters[id];frame.remove();btn.disabled=false;btn.textContent="Run"};
+   waiters[id]=t=>{if(t==="__MINI_DONE__"){if(!out.textContent)add("Finished with no console output.");cleanup()}else add(t)};
+   const frame=document.createElement("iframe");frame.style.display="none";frame.setAttribute("sandbox","allow-scripts");
+   const safeSrc=src.replace(/<\/script/gi,"<\\/script");
+   frame.srcdoc='<script>const S=t=>parent.postMessage({mini:'+JSON.stringify(id)+',t:String(t)},"*");const F=x=>{try{return typeof x==="string"?x:JSON.stringify(x)}catch{return String(x)}};["log","info","warn","error","debug"].forEach(k=>console[k]=(...a)=>S(a.map(F).join(" ")));window.onerror=(m,u,l,c,e)=>{S("Error: "+m+" (line "+l+")");return true};window.onunhandledrejection=e=>S("Error: "+(e.reason&&e.reason.stack||e.reason));(async()=>{try{'+safeSrc+'\n}catch(e){S("Error: "+(e.stack||e.message||e))}finally{S("__MINI_DONE__")}})();<\/script>';
+   document.body.append(frame);
+   const timer=setTimeout(()=>{add("Stopped after 10 seconds to prevent a stuck program.");cleanup()},10000);
+   return;
+  }
+  if(kind==="py"){
+   out.textContent="Loading Python runtime…";
+   const py=await loadPy();out.textContent="";
+   py.setStdout({batched:add});py.setStderr({batched:add});
+   await py.runPythonAsync(src);
+   if(!out.textContent)add("Finished with no printed output.");
+   return;
+  }
+ }catch(e){add("Error: "+(e.message||String(e)))}
+ finally{if(kind!=="js"){btn.disabled=false;btn.textContent="Run"}}
+}
 function renderRich(container,text){container.replaceChildren();String(text).split(/```/).forEach((part,i)=>{if(i%2===0){if(part){const p=document.createElement("div");p.className="response-text";p.textContent=part;container.append(p)}return}const nl=part.indexOf("\n");const lang=nl>=0?part.slice(0,nl).trim():"code";const src=nl>=0?part.slice(nl+1):part;const card=document.createElement("section");card.className="code-card";const head=document.createElement("div");head.className="code-head";const label=document.createElement("span");label.textContent=lang||"Code";const copy=document.createElement("button");copy.className="copy-code";copy.textContent="Copy code";copy.onclick=async()=>{try{await navigator.clipboard.writeText(src);copy.textContent="Copied!"}catch{const a=document.createElement("textarea");a.value=src;document.body.append(a);a.select();try{document.execCommand("copy");copy.textContent="Copied!"}catch{copy.textContent="Select to copy"}a.remove()}setTimeout(()=>copy.textContent="Copy code",1400)};const act=document.createElement("div");act.style.cssText="display:flex;gap:6px";const kind=runKind(lang);if(kind){const run=document.createElement("button");run.className="copy-code";run.textContent="Run";run.onclick=()=>runCode(kind,src,card,run);act.append(run)}act.append(copy);head.append(label,act);const pre=document.createElement("pre"),code=document.createElement("code");code.textContent=src;pre.append(code);card.append(head,pre);container.append(card)})}
 function startAgentFrame(query,bot){
  const shop=/countdown|grocer|grocery|supermarket|shopping|shop for|buy .*food|shopping list/i.test(query);
@@ -368,9 +421,10 @@ async function doAuth(create){const u=$("auUser").value.trim().toLowerCase(),p=$
 $("auIn").onclick=()=>doAuth(false);$("auUp").onclick=()=>doAuth(true);
 $("auPass").addEventListener("keydown",e=>{if(e.key==="Enter")doAuth(false)});
 async function sendMessage(){const q=promptEl.value.trim();if(!q||busy)return;if(!activeChat())newChat();const c=activeChat();busy=true;sendBtn.disabled=true;promptEl.value="";promptEl.style.height="auto";syncSend();c.messages.push({role:"user",content:q});if(c.title==="New chat")c.title=q.slice(0,36)+(q.length>36?"…":"");c.updated=Date.now();save();addBubble(q,"user");renderList();const wait=addTyping();const mbForTask=c.miniId?minis.find(x=>x.id===c.miniId):null;const agentTask=startAgentFrame(q,mbForTask);let answer="";try{const ctx=c.private?[]:chats.filter(o=>o.id!==c.id&&!o.private).sort((a,b)=>b.updated-a.updated).flatMap(o=>o.messages.slice(-4).map(m=>({role:m.role,content:m.content}))).slice(-16);const note=ctx.length?"Saved context from earlier chats (use only when relevant; these are past conversation notes):\n"+ctx.map(m=>(m.role==="user"?"User: ":"Mini: ")+m.content).join("\n"):"";const mb=c.miniId?minis.find(x=>x.id===c.miniId):null;const selected=MODELS.find(m=>m.id===model)||MODELS[0];
-const modelPrompt=selected.id.startsWith("bash-")
-?"You are "+selected.name+", an expert software engineering assistant. Think carefully before answering. Diagnose the actual cause, write complete runnable solutions, check syntax and edge cases, explain exactly where code goes, preserve existing working features, and never invent APIs or claim code was tested when it was not. For complex jobs, break work into clear steps. If essential details are missing, ask one focused question. Be direct, patient and exceptionally useful."
-:"You are "+selected.name+", a highly capable, relaxed and friendly assistant. Give accurate, thoughtful, useful answers with natural language. Understand the user's goal, use relevant conversation context, explain tricky things simply, and give concrete next steps. For tasks, organise the work into sensible steps and provide a finished useful result. Avoid vague filler, repeated phrases and unnecessary questions. Never pretend you browsed a website, controlled an app, placed an order, booked something or changed an account unless a real tool confirmed it.";
+const codingIntent=/\b(code|coding|program|programming|script|debug|bug|function|class|api|website|web app|mobile app|game|html|css|javascript|typescript|python|java|c\+\+|c#|react|node|sql|bash|terminal|compiler|build an app|make an app|write an app|code this)\b/i.test(q);
+const modelPrompt=(selected.id.startsWith("bash-")||codingIntent)
+?"You are "+selected.name+", a senior software engineer and expert programming partner. First identify the actual task and the correct language/framework from the user's request and context. NEVER default to HTML just because the user says 'code this'. Use HTML/CSS/JavaScript only when a browser website or webpage is actually requested. Use Python for Python tasks, JavaScript/TypeScript for JS tasks, and the requested framework or language when named. If the language is genuinely unspecified, choose the best fit and briefly state why rather than silently forcing HTML. Deliver COMPLETE, runnable code: include every required file, imports, setup, and connection points; do not stop halfway, omit sections, use TODOs, ellipses, fake functions, or say 'add the rest'. Keep existing project structure and features when editing existing code. Think through syntax, dependencies, edge cases, error handling, and how the user will run it. When multiple files are needed, label each with its exact filename and provide the full contents. For a fix, identify the cause and provide the complete corrected function/file as appropriate. Be honest about what you have not executed or tested. Explain how to run and test the result in short beginner-friendly steps. Ask one focused question only when a missing detail prevents a correct solution."
+:"You are "+selected.name+", a highly capable, relaxed and friendly assistant. Give accurate, thoughtful, useful answers with natural language. Understand the user's goal, use relevant conversation context, explain tricky things simply, and give concrete next steps. Avoid vague filler and repeated phrases. Never pretend you browsed a website, controlled an app, placed an order, booked something or changed an account unless a real tool confirmed it.";
 const sys=[{role:"system",content:modelPrompt},...(mb?[{role:"system",content:"You are also the user's specialist task bot named "+mb.name+". Your job is to complete the requested thinking and preparation carefully, not just chat about it. Follow these bot instructions: "+mb.prompt+". Work in clear stages, produce practical deliverables, check your work, and state what is finished versus what still needs the user's action. You do not have live browser or account control: never claim to have placed orders, paid, booked, sent messages, or changed anything externally. For shopping requests such as Countdown, prepare a clear shopping list and checkout checklist, but say the user must review and place the order themselves."}]:[])];const history=[...sys,...(note?[{role:"system",content:note}]:[]),...c.messages.slice(-24).map(m=>({role:m.role,content:m.content}))];let lastError=null;for(let attempt=0;attempt<2;attempt++){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),45000);try{const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history,personality:personalityEl.value,model:model}),signal:controller.signal});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"AI server returned error "+res.status);answer=String(data.reply??data.response??data.message??data.choices?.[0]?.message?.content??"").trim();if(!answer)throw new Error("The AI server sent an empty answer.");lastError=null;break}catch(err){lastError=err;if(attempt===0)await new Promise(r=>setTimeout(r,700))}finally{clearTimeout(timeout)}}if(lastError)throw lastError;wait.remove();if(agentTask)agentTask.finish();const el=addBubble("","assistant");await animate(el,answer);c.messages.push({role:"assistant",content:answer});c.updated=Date.now();save();renderList()}catch(e){wait.remove();if(agentTask)agentTask.finish();const reason=e.name==="AbortError"?"The AI took too long to respond.":e.message||"Unknown connection error.";answer="I’m still here, but I couldn’t reach my AI service just now ("+reason+"). Your question is saved in this chat. Please check your internet connection and tap send to try again.";const el=addBubble("","assistant");await animate(el,answer);c.messages.push({role:"assistant",content:answer});c.updated=Date.now();save();renderList();console.error(e)}finally{busy=false;sendBtn.disabled=false;promptEl.focus()}}
 $("newChat").onclick=()=>newChat();
 $("plus").onclick=()=>newChat(activeChat()?.private);
