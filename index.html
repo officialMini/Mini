@@ -300,8 +300,8 @@ async function runCode(kind,src,card,btn){
    const parsed=JSON.parse(src);out.textContent=JSON.stringify(parsed,null,2);return;
   }
   if(kind==="js"){
-   const id=makeId();let finished=false;
-   const cleanup=()=>{if(finished)return;finished=true;clearTimeout(timer);delete waiters[id];frame.remove();btn.disabled=false;btn.textContent="Run"};
+   const id=makeId();let finished=false,timer=null;
+   const cleanup=()=>{if(finished)return;finished=true;if(timer)clearTimeout(timer);delete waiters[id];frame.remove();btn.disabled=false;btn.textContent="Run"};
    waiters[id]=t=>{if(t==="__MINI_DONE__"){if(!out.textContent)add("Finished with no console output.");cleanup()}else add(t)};
    const frame=document.createElement("iframe");frame.style.display="none";frame.setAttribute("sandbox","allow-scripts");
    const safeSrc=src.replace(/<\/script/gi,"<\\/script");
