@@ -273,17 +273,12 @@ let premium=false,model="nutextic-v1";
 try{premium=localStorage.getItem(P+"mini-premium")==="1";model=localStorage.getItem(P+"mini-model")||"nutextic-v1"}catch{}
 if(!MODELS.some(m=>m.id===model&&(!m.pro||premium)))model="nutextic-v1";
 function renderModels(){$("modelName").textContent=(MODELS.find(m=>m.id===model)||MODELS[0]).name;const l=$("modelList");l.innerHTML="";MODELS.forEach(m=>{const b=document.createElement("button");b.className="mi";const locked=m.pro&&!premium;b.innerHTML='<span class="dot" style="background:'+m.c+'"></span><span class="mt"><b>'+m.name+'</b><span>'+m.desc+'</span></span>'+(locked?'<span class="tag">'+LOCK+'Premium</span>':m.id===model?'<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'');b.onclick=()=>{if(locked){closeMenu();openUpgrade();return}model=m.id;try{localStorage.setItem(P+"mini-model",model)}catch{}renderModels();
-let installPrompt=null;
-const installButton=document.getElementById("installMini");
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.style.display="flex";});
-if(installButton)installButton.addEventListener("click",async()=>{if(!installPrompt){installButton.textContent="Use Chrome menu ⋮ → Install app";return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.style.display="none"});
-window.addEventListener("appinstalled",()=>{if(installButton)installButton.style.display="none"});
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Mini offline setup:",err)));
+
 closeMenu()};l.append(b)});$("premiumLink").textContent=premium?"Premium active · tap to remove":"Get Premium · $5/month"}
 function renderChips(){const c=$("chips");c.innerHTML="";Array.from(personalityEl.options).forEach(o=>{const b=document.createElement("button");b.className="chip"+(o.value===personalityEl.value?" on":"");b.textContent=o.textContent;b.onclick=e=>{e.stopPropagation();personalityEl.value=o.value;renderChips()};c.append(b)})}
 function closeMenu(){$("sheetShade").hidden=true;$("modelMenu").hidden=true;$("modelBtn").setAttribute("aria-expanded","false")}
 function openUpgrade(){$("upMsg").textContent="";$("codeIn").value="";$("upgrade").hidden=false}
-function setPremium(v){premium=v;try{localStorage.setItem(P+"mini-premium",v?"1":"0")}catch{}if(!v&&MODELS.find(m=>m.id===model).pro){model="spark";try{localStorage.setItem(P+"mini-model",model)}catch{}}renderModels()}
+function setPremium(v){premium=v;try{localStorage.setItem(P+"mini-premium",v?"1":"0")}catch{}if(!v&&MODELS.find(m=>m.id===model).pro){model="nutextic-v1";try{localStorage.setItem(P+"mini-model",model)}catch{}}renderModels()}
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 $("modelBtn").onclick=e=>{e.stopPropagation();const open=$("modelMenu").hidden;$("modelMenu").hidden=!open;$("sheetShade").hidden=!open;$("modelBtn").setAttribute("aria-expanded",String(open));if(open)renderChips()};
 $("sheetShade").onclick=closeMenu;
@@ -295,6 +290,12 @@ $("subscribe").onclick=()=>{if(PAY_URL)location.href=PAY_URL;else{$("upMsg").sty
 async function tryCode(){const v=$("codeIn").value.trim().toUpperCase();if(!v)return;const msg=$("upMsg");try{if(await sha(v)===CODE_HASH){setPremium(true);msg.style.color="#15803d";msg.textContent="Premium unlocked!";setTimeout(()=>{$("upgrade").hidden=true},900)}else{msg.style.color="#b91c1c";msg.textContent="That code isn't right."}}catch{msg.style.color="#b91c1c";msg.textContent="Codes need a secure (https) page to check."}}
 $("codeGo").onclick=tryCode;$("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter")tryCode()});
 renderModels();
+let installPrompt=null;
+const installButton=document.getElementById("installMini");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.style.display="flex";});
+if(installButton)installButton.addEventListener("click",async()=>{if(!installPrompt){installButton.textContent="Use Chrome menu ⋮ → Install app";return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.style.display="none"});
+window.addEventListener("appinstalled",()=>{if(installButton)installButton.style.display="none"});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Mini offline setup:",err)));
 let minis=[];try{minis=JSON.parse(localStorage.getItem(P+"mini-bots")||"[]");if(!Array.isArray(minis))minis=[]}catch{}
 function saveMinis(){try{localStorage.setItem(P+"mini-bots",JSON.stringify(minis))}catch{}}
 function renderMinis(){const l=$("miniList");l.innerHTML="";minis.forEach(m=>{const row=document.createElement("div");row.className="sb-row";const b=document.createElement("button");b.className="sb-item";b.innerHTML='<span class="mini-ic"></span><span></span>';b.children[0].textContent=m.name.charAt(0).toUpperCase();b.children[1].textContent=m.name;b.onclick=()=>{if(busy)return;newChat(false,m.id)};const d=document.createElement("button");d.className="chat-more";d.textContent="•••";d.setAttribute("aria-label","Delete Mini");d.onclick=()=>{if(busy||!confirm("Delete the Mini \""+m.name+"\"?"))return;minis=minis.filter(x=>x.id!==m.id);saveMinis();renderMinis();render()};row.append(b,d);l.append(row)})}
