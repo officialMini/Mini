@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090a0d">
+<meta name="theme-color" content="#ffffff">
 <title>Mini</title>
 <style>
 :root{color-scheme:dark;--bg:#08090b;--panel:#0d0e11;--panel2:#191a1f;--line:#25262b;--text:#f4f4f5;--muted:#8b8d96;--accent:#f4f4f5}
@@ -89,13 +89,60 @@ button{cursor:pointer;color:inherit}
  .bubble{max-width:90%;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Original Mini light design */
+:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--panel2:#f5f5f5;--line:#e8e8e8;--text:#171717;--muted:#777;--accent:#111}
+body{background:#fff;color:#171717}
+#sidebar{background:#fff;border-right:1px solid #ededed}
+.brand-mark{background:#111;color:#fff;border:0;border-radius:10px;font-weight:800}
+.icon-btn{color:#555}
+.icon-btn:hover,.side-link:hover{background:#f2f2f2;color:#111}
+#newChat{background:#fff;border:1px solid #e5e5e5;color:#222}
+#newChat:hover{background:#f7f7f7}
+.side-label{color:#999}
+.chat-open{color:#555}
+.chat-open:hover,.chat-open.active{background:#f3f3f3;color:#111}
+.chat-delete{color:#999}
+.chat-delete:hover{background:#f1f1f1;color:#111}
+.side-bottom{border-top:1px solid #eee;color:#999}
+#topbar{height:65px;flex-basis:65px;background:#fff;border-bottom:1px solid #eee}
+#chatTitle{color:#333}
+#modelTag{border:1px solid #e8e8e8;color:#666;background:#fff}
+#messages{background:#fff}
+.welcome-mark{background:#111;color:#fff;border:0;border-radius:15px;box-shadow:none;font-weight:800}
+.welcome h1{color:#171717;font-weight:650}
+.welcome p{color:#777}
+.suggestion{background:#fff;border:1px solid #e7e7e7;color:#555}
+.suggestion:hover{background:#f7f7f7;color:#111}
+.avatar{background:#111;color:#fff;border:0;border-radius:9px}
+.bubble{color:#222}
+.user .bubble{background:#f1f1f1;color:#222;border:0;border-radius:18px;border-bottom-right-radius:5px}
+.assistant .bubble{color:#222}
+.typing i{background:#777}
+#composer-area{background:linear-gradient(180deg,transparent,#fff 18%)}
+#personality-row{color:#888}
+#personality{background:#fff;color:#444;border:1px solid #e5e5e5}
+#composer{background:#fff;border:1px solid #dedede;border-radius:22px;box-shadow:0 3px 18px #0000000a}
+#composer:focus-within{border-color:#aaa;box-shadow:0 0 0 2px #00000008}
+#prompt{color:#222}
+#prompt::placeholder{color:#999}
+#send{background:#111;color:#fff}
+#send:hover{background:#333}
+#disclaimer{color:#999}
+.code-card{border:1px solid #e5e5e5;background:#fafafa}
+.code-head{background:#f2f2f2;border-bottom:1px solid #e5e5e5;color:#555}
+.copy-code{border:1px solid #ddd;background:#fff;color:#333}
+.copy-code:hover{background:#eee}
+.code-card pre{color:#222}
+@media(max-width:700px){#sidebar{background:#fff;box-shadow:10px 0 40px #00000018}#shade.show{background:#0005}}
+
 </style>
 </head>
 <body>
 <div id="app">
  <div id="shade"></div>
  <aside id="sidebar">
-  <div class="side-top"><div class="brand"><span class="brand-mark">𝕏</span> mini</div><button class="icon-btn" id="collapseBtn" aria-label="Close sidebar">‹</button></div>
+  <div class="side-top"><div class="brand"><span class="brand-mark">M</span> mini</div><button class="icon-btn" id="collapseBtn" aria-label="Close sidebar">‹</button></div>
   <button id="newChat">＋ &nbsp; New chat</button>
   <div class="side-label">RECENT</div>
   <div id="chatList"></div>
@@ -109,7 +156,7 @@ button{cursor:pointer;color:inherit}
   </header>
   <main id="messages">
    <div class="welcome" id="welcome">
-    <div class="welcome-mark">✳</div>
+    <div class="welcome-mark">M</div>
     <h1>What do you want to know?</h1>
     <p>Ask Mini anything. Let's figure it out together.</p>
     <div class="suggestions">
@@ -142,7 +189,7 @@ function scroll(){messagesEl.scrollTop=messagesEl.scrollHeight}
 function addBubble(text,role){document.getElementById("welcome")?.remove();const row=document.createElement("div");row.className="message-row "+role;if(role==="assistant"){const a=document.createElement("div");a.className="avatar";a.textContent="✳";row.append(a)}const b=document.createElement("div");b.className="bubble";if(role==="assistant")renderRich(b,text);else b.textContent=text;row.append(b);messagesEl.append(row);scroll();return b}
 function renderRich(container,text){container.replaceChildren();const parts=String(text).split(/```/);parts.forEach((part,index)=>{if(index%2===0){if(part){const p=document.createElement("div");p.className="response-text";p.textContent=part;container.append(p)}return}const firstBreak=part.indexOf("\n");const language=firstBreak>=0?part.slice(0,firstBreak).trim():"code";const source=firstBreak>=0?part.slice(firstBreak+1):part;const card=document.createElement("section");card.className="code-card";const head=document.createElement("div");head.className="code-head";const label=document.createElement("span");label.className="code-language";label.textContent=language||"Code";const copy=document.createElement("button");copy.className="copy-code";copy.type="button";copy.textContent="Copy code";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(source);copy.textContent="Copied!";setTimeout(()=>copy.textContent="Copy code",1400)}catch{const area=document.createElement("textarea");area.value=source;document.body.append(area);area.select();try{document.execCommand("copy");copy.textContent="Copied!";setTimeout(()=>copy.textContent="Copy code",1400)}catch{copy.textContent="Select code to copy"}area.remove()}});head.append(label,copy);const pre=document.createElement("pre");const code=document.createElement("code");code.textContent=source;pre.append(code);card.append(head,pre);container.append(card)});}
 function addTyping(){document.getElementById("welcome")?.remove();const row=document.createElement("div");row.className="message-row assistant";const a=document.createElement("div");a.className="avatar";a.textContent="✳";const b=document.createElement("div");b.className="bubble";b.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';row.append(a,b);messagesEl.append(row);scroll();return row}
-function render(){messagesEl.innerHTML="";const c=activeChat();chatTitle.textContent=c&&c.title!=="New chat"?c.title:"New chat";if(!c||!c.messages.length){const w=document.createElement("div");w.className="welcome";w.id="welcome";w.innerHTML='<div class="welcome-mark">✳</div><h1>What are we thinking about?</h1><p>Ask Mini anything. Let\'s figure it out together.</p><div class="suggestions"><button class="suggestion" data-prompt="Explain something interesting to me">✧ Teach me something</button><button class="suggestion" data-prompt="Help me come up with a creative idea">✧ Brainstorm ideas</button><button class="suggestion" data-prompt="Help me write or improve something">✧ Help me write</button></div>';messagesEl.append(w)}else c.messages.forEach(m=>addBubble(m.content,m.role));renderList();scroll()}
+function render(){messagesEl.innerHTML="";const c=activeChat();chatTitle.textContent=c&&c.title!=="New chat"?c.title:"New chat";if(!c||!c.messages.length){const w=document.createElement("div");w.className="welcome";w.id="welcome";w.innerHTML='<div class="welcome-mark">M</div><h1>What are we thinking about?</h1><p>Ask Mini anything. Let\'s figure it out together.</p><div class="suggestions"><button class="suggestion" data-prompt="Explain something interesting to me">✧ Teach me something</button><button class="suggestion" data-prompt="Help me come up with a creative idea">✧ Brainstorm ideas</button><button class="suggestion" data-prompt="Help me write or improve something">✧ Help me write</button></div>';messagesEl.append(w)}else c.messages.forEach(m=>addBubble(m.content,m.role));renderList();scroll()}
 function animate(el,text){return new Promise(resolve=>{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||text.length>3000){renderRich(el,text);resolve();return}let i=0;function step(){i=Math.min(i+Math.max(2,Math.ceil(text.length/180)),text.length);el.textContent=text.slice(0,i);scroll();if(i<text.length)setTimeout(step,14);else{renderRich(el,text);resolve()}}step()})}
 async function sendMessage(){const q=promptEl.value.trim();if(!q||busy)return;if(!activeChat())newChat();const c=activeChat();busy=true;sendBtn.disabled=true;promptEl.value="";promptEl.style.height="auto";c.messages.push({role:"user",content:q});if(c.title==="New chat")c.title=q.slice(0,36)+(q.length>36?"…":"");c.updated=Date.now();save();addBubble(q,"user");chatTitle.textContent=c.title;renderList();const wait=addTyping();try{const savedContext=chats.filter(other=>other.id!==c.id).sort((a,b)=>b.updated-a.updated).flatMap(other=>other.messages.slice(-4).map(m=>({role:m.role,content:m.content}))).slice(-16);const memoryNote=savedContext.length?"Saved context from earlier chats (use only when relevant; these are past conversation notes):\\n"+savedContext.map(m=>(m.role==="user"?"User: ":"Mini: ")+m.content).join("\\n"):"";const history=[...(memoryNote?[{role:"system",content:memoryNote}]:[]),...c.messages.slice(-24).map(m=>({role:m.role,content:m.content}))];const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history,personality:personalityEl.value})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Server error "+res.status);if(!data.reply)throw new Error("Mini received an empty reply");wait.remove();const el=addBubble("","assistant");await animate(el,data.reply);c.messages.push({role:"assistant",content:data.reply});c.updated=Date.now();save();renderList()}catch(e){wait.remove();addBubble("Connection problem: "+e.message,"assistant");c.messages.pop();save();console.error(e)}finally{busy=false;sendBtn.disabled=false;promptEl.focus()}}
 document.getElementById("newChat").addEventListener("click",newChat);
