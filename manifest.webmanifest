@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Mini AI",
+  "short_name": "Mini",
+  "description": "A friendly AI assistant with Nutextic and Bash models.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9f8f6",
+  "theme_color": "#f9f8f6",
+  "icons": [
+    {"src":"./icons/mini.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
