@@ -390,7 +390,7 @@ function setPremium(v){premium=v;try{localStorage.setItem(P+"mini-premium",v?"1"
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 $("modelBtn").onclick=e=>{e.stopPropagation();const open=$("modelMenu").hidden;$("modelMenu").hidden=!open;$("sheetShade").hidden=!open;$("modelBtn").setAttribute("aria-expanded",String(open));if(open)renderChips()};
 $("sheetShade").onclick=closeMenu;
-document.addEventListener("click",e=>{if(!e.target.closest("#modelMenu"))closeMenu()});
+document.addEventListener("click",e=>{if(!e.target.closest("#modelMenu")&&!e.target.closest("#modelBtn"))closeMenu()});
 $("premiumLink").onclick=()=>{closeMenu();if(premium){if(confirm("Remove Premium from this device?"))setPremium(false)}else openUpgrade()};
 $("upClose").onclick=()=>$("upgrade").hidden=true;
 $("upgrade").onclick=e=>{if(e.target.id==="upgrade")$("upgrade").hidden=true};
