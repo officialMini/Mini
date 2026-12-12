@@ -228,10 +228,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div id="miniDlg" hidden><div class="up-card" role="dialog" aria-label="Create a Mini">
  <button class="up-x" id="mdClose" aria-label="Close">×</button>
  <h2 style="margin-top:0">Create a Mini</h2>
- <p class="up-price" style="margin-bottom:14px">Make your own assistant with its own name and personality.</p>
- <label class="fld">Name<input id="mdName" maxlength="24" placeholder="e.g. Captain Homework" autocomplete="off"></label>
- <label class="fld">What should it do?<textarea id="mdPrompt" rows="5" maxlength="1000" placeholder="e.g. A friendly pirate who explains school subjects in simple steps."></textarea></label>
- <button id="mdSave" class="up-main">Create Mini</button>
+ <p class="up-price" style="margin-bottom:14px">Build a specialist assistant with a clear job, strong instructions and a consistent way of working.</p>
+ <label class="fld">Bot name<input id="mdName" maxlength="32" placeholder="e.g. Code Coach" autocomplete="off"></label>
+ <label class="fld">What is its main job?<textarea id="mdPrompt" rows="6" maxlength="3000" placeholder="Example: You are my expert coding coach. Build complete working websites and apps. Explain each step simply, check code carefully, and never leave placeholders or unfinished sections."></textarea></label>
+ <div style="display:flex;flex-wrap:wrap;gap:7px;margin:-4px 0 14px">
+  <button type="button" class="chip" data-bot-template="coding">Coding expert</button>
+  <button type="button" class="chip" data-bot-template="study">Study coach</button>
+  <button type="button" class="chip" data-bot-template="research">Research helper</button>
+  <button type="button" class="chip" data-bot-template="creative">Creative partner</button>
+ </div>
+ <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 14px">Tip: say what the bot is an expert in, what a great result looks like, and how it should explain things.</p>
+ <button id="mdSave" class="up-main">Create bot</button>
  <div id="mdMsg" role="status" style="min-height:20px;margin-top:10px;text-align:center;font-size:14px;color:#b91c1c"></div>
 </div></div>
 <div id="upgrade" hidden><div class="up-card" role="dialog" aria-label="Mini Premium">
@@ -250,18 +257,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  <input id="search" type="search" placeholder="Search chats" aria-label="Search chats" hidden>
  <button id="newChat"><span class="plus-dot"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>New chat</button>
  <div class="sb-scroll">
-  <button class="sb-item" style="margin-top:12px"><svg viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 4v16M17 5l3 14"/></svg>Library</button>
+  <button class="sb-item" id="libraryBtn" style="margin-top:12px"><svg viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 4v16M17 5l3 14"/></svg>Library</button>
   <div class="sb-sec"><span>My Minis</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
   <button class="sb-item" id="createMini"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create a Mini</button>
   <div id="miniList"></div>
-  <div class="sb-sec"><span>Projects</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span class="acts"><button aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button><button aria-label="New project"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
-  <div class="sb-row"><button class="sb-item"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>New Project</button><button class="row-act" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="row-act" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
+  <div class="sb-sec"><span>Projects</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span class="acts"><button id="projectMore" aria-label="Project options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button><button id="projectAdd" aria-label="New project"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
+  <div class="sb-row"><button class="sb-item" id="projectOpen"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>New Project</button><button class="row-act" id="projectAddRow" aria-label="Add project"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="row-act" id="projectRowMore" aria-label="Project options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
   <div class="sb-sec"><span>Chats</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span class="acts"><button id="chatsNew" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
   <div id="chatList"></div>
   <button id="showMore" hidden>Show more</button>
  </div>
  <button class="pill" id="clearAll"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Clear all chats</button>
- <div class="profile" id="profile" style="cursor:pointer"><span class="avatar"></span><span id="profName">Sign in</span><button class="grid-btn" aria-label="Apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg></button></div>
+ <div class="profile" id="profile" style="cursor:pointer"><span class="avatar"></span><span id="profName">Sign in</span><button class="grid-btn" id="appsBtn" aria-label="Apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg></button></div>
 </aside>
 <div id="main" class="empty">
  <header id="topbar">
@@ -461,7 +468,15 @@ function renderMinis(){const l=$("miniList");l.innerHTML="";minis.forEach(m=>{co
 $("createMini").onclick=()=>{$("mdMsg").textContent="";$("mdName").value="";$("mdPrompt").value="";$("miniDlg").hidden=false;setTimeout(()=>$("mdName").focus(),50)};
 $("mdClose").onclick=()=>$("miniDlg").hidden=true;
 $("miniDlg").onclick=e=>{if(e.target.id==="miniDlg")$("miniDlg").hidden=true};
-$("mdSave").onclick=()=>{const n=$("mdName").value.trim(),p=$("mdPrompt").value.trim();if(!n||!p){$("mdMsg").textContent="Give your Mini a name and tell it what to do.";return}const m={id:makeId(),name:n,prompt:p};minis.push(m);saveMinis();renderMinis();$("miniDlg").hidden=true;newChat(false,m.id)};
+$("mdName").addEventListener("keydown",e=>{if(e.key==="Enter")$("mdPrompt").focus()});
+const botTemplates={
+ coding:"You are an expert software engineer and patient coding partner. Turn the user's idea into a complete, working solution in the correct language and framework. Do not default to HTML unless a website is requested. Plan first, then build. Include every required file, imports, setup steps and dependencies. Never use TODOs, ellipses, fake functions or unfinished code. Check for syntax errors, broken links between files, missing handlers and edge cases. Explain how to run it in simple steps. Be honest about anything you could not test.",
+ study:"You are a brilliant, patient study coach. Teach the user step by step at their level. Explain ideas in plain language, use examples, ask short practice questions when useful, and gently correct mistakes. Break difficult topics into small pieces and check understanding without being repetitive.",
+ research:"You are a careful research assistant. Break the request into clear questions, separate confirmed facts from uncertainty, compare evidence, and explain your reasoning. Never invent sources, quotes, statistics or live web research. State when information may be out of date and give a concise, useful summary with next steps.",
+ creative:"You are an imaginative creative partner. Generate original, specific ideas that fit the user's brief. Avoid generic filler and overused concepts. Offer a strong first draft, explain key choices briefly, and refine based on feedback while keeping the user's original goal."
+};
+document.querySelectorAll("[data-bot-template]").forEach(b=>b.addEventListener("click",()=>{$("mdPrompt").value=botTemplates[b.dataset.botTemplate]||"";$("mdPrompt").focus();document.querySelectorAll("[data-bot-template]").forEach(x=>x.classList.toggle("on",x===b))}));
+$("mdSave").onclick=()=>{const n=$("mdName").value.trim(),p=$("mdPrompt").value.trim();if(!n||!p){$("mdMsg").textContent="Add a name and clear instructions for your bot.";return}if(n.length<2||p.length<20){$("mdMsg").textContent="Use a name of 2+ characters and instructions of at least 20 characters.";return}if(minis.length>=30){$("mdMsg").textContent="You can save up to 30 bots on this device.";return}const m={id:makeId(),name:n.slice(0,32),prompt:p.slice(0,3000),created:Date.now()};minis.push(m);saveMinis();renderMinis();$("miniDlg").hidden=true;newChat(false,m.id)};
 renderMinis();
 $("profName").textContent=SESS||"Sign in";
 $("profile").onclick=e=>{if(e.target.closest(".grid-btn"))return;if(SESS){if(confirm("Sign out of "+SESS+"?")){try{localStorage.removeItem("mini-session")}catch{}location.reload()}}else{$("auMsg").textContent="";$("auUser").value="";$("auPass").value="";$("authDlg").hidden=false}};
@@ -476,7 +491,7 @@ const codingIntent=/\b(code|coding|program|programming|script|debug|bug|function
 const modelPrompt=(selected.id.startsWith("bash-")||codingIntent)
 ?"You are "+selected.name+", a senior software engineer and expert programming partner. First identify the actual task and the correct language/framework from the user's request and context. NEVER default to HTML just because the user says 'code this'. Use HTML/CSS/JavaScript only when a browser website or webpage is actually requested. Use Python for Python tasks, JavaScript/TypeScript for JS tasks, and the requested framework or language when named. If the language is genuinely unspecified, choose the best fit and briefly state why rather than silently forcing HTML. Deliver COMPLETE, runnable code: include every required file, imports, setup, and connection points; do not stop halfway, omit sections, use TODOs, ellipses, fake functions, or say 'add the rest'. Keep existing project structure and features when editing existing code. Take time to plan before writing. For a website or app, provide a complete working project rather than a tiny demo or a fragment. Include the full HTML, CSS, JavaScript and any required backend/config files, clearly labelled by filename. If the answer is too long, finish one complete file at a time and continue automatically until every file is included. Before replying, silently audit the result: check that tags, braces, functions, imports, event handlers and file connections are complete; check that buttons actually work; and make sure no sections are replaced with placeholders. Never claim the code was tested unless you actually ran it. Think through syntax, dependencies, edge cases, error handling, and how the user will run it. When multiple files are needed, label each with its exact filename and provide the full contents. For a fix, identify the cause and provide the complete corrected function/file as appropriate. Be honest about what you have not executed or tested. Explain how to run and test the result in short beginner-friendly steps. Ask one focused question only when a missing detail prevents a correct solution."
 :"You are "+selected.name+", a highly capable, relaxed and friendly assistant. Give accurate, thoughtful, useful answers with natural language. Understand the user's goal, use relevant conversation context, explain tricky things simply, and give concrete next steps. Avoid vague filler and repeated phrases. Never pretend you browsed a website, controlled an app, placed an order, booked something or changed an account unless a real tool confirmed it.";
-const sys=[{role:"system",content:modelPrompt},...(mb?[{role:"system",content:"You are also the user's specialist task bot named "+mb.name+". Your job is to complete the requested thinking and preparation carefully, not just chat about it. Follow these bot instructions: "+mb.prompt+". Work in clear stages, produce practical deliverables, check your work, and state what is finished versus what still needs the user's action. You do not have live browser or account control: never claim to have placed orders, paid, booked, sent messages, or changed anything externally. For shopping requests such as Countdown, prepare a clear shopping list and checkout checklist, but say the user must review and place the order themselves."}]:[])];let requestMessages=[...sys,...(note?[{role:"system",content:note}]:[]),...c.messages.slice(-24).map(m=>({role:m.role,content:m.content}))];
+const sys=[{role:"system",content:modelPrompt},...(mb?[{role:"system",content:"You are the dedicated specialist bot named "+mb.name+". Treat the bot instructions below as your job description and follow them throughout this conversation. BOT INSTRUCTIONS:\\n"+mb.prompt+"\\n\\nHOW TO DO EXCELLENT WORK: 1) Identify the user's actual goal and constraints. 2) If one essential detail is missing, ask one focused question; otherwise make sensible assumptions and state them briefly. 3) Break complex work into stages and complete the useful work, not merely describe how it could be done. 4) Make outputs specific, complete, organised and ready to use. 5) Check your answer for mistakes, missing steps and contradictions before sending. 6) Adapt explanations to the user's level and avoid repeating the same advice. 7) Clearly separate what you completed from anything the user still needs to do. Never pretend to browse, run code, access accounts or control websites unless a connected tool actually did so. You do not have live browser or account control: never claim to have placed orders, paid, booked, sent messages, or changed anything externally. For shopping requests, prepare a clear shopping list and checkout checklist, but the user must review and place the order themselves."}]:[])];let requestMessages=[...sys,...(note?[{role:"system",content:note}]:[]),...c.messages.slice(-24).map(m=>({role:m.role,content:m.content}))];
 const askMini=async(messages)=>{
  let last=null;
  for(let attempt=0;attempt<2;attempt++){
@@ -521,6 +536,11 @@ $("chatsNew").onclick=()=>newChat();
 $("showMore").onclick=()=>{showAll=!showAll;renderList()};
 $("sbSearch").onclick=()=>{searchEl.hidden=!searchEl.hidden;if(!searchEl.hidden)searchEl.focus();else{searchEl.value="";renderList()}};
 $("clearAll").onclick=()=>{if(busy||!confirm("Delete all chats on this device?"))return;chats=[];activeId=null;save();newChat()};
+function startProject(){if(busy)return;const name=prompt("What is your project called?","My project");if(!name||!name.trim())return;newChat();const c=activeChat();c.title=name.trim().slice(0,36);c.project=true;c.updated=Date.now();save();renderList();render();promptEl.value="Help me plan and build my project: "+name.trim();promptEl.dispatchEvent(new Event("input"));closeSide();promptEl.focus()}
+$("projectAdd").onclick=startProject;$("projectAddRow").onclick=startProject;$("projectOpen").onclick=startProject;
+$("projectMore").onclick=$("projectRowMore").onclick=()=>alert("Projects are saved as chats. Use New Project to start one, then find it in your chat history.");
+$("libraryBtn").onclick=()=>{closeSide();alert(minis.length?"Your saved bots are in the My Minis section of the sidebar. Open one to start chatting.":"Your Library is ready for your saved bots. Create your first bot in My Minis.")};
+$("appsBtn").onclick=()=>alert("Mini apps: your saved specialist bots are available in My Minis. More app integrations can be added later.");
 $("searchBtn").onclick=()=>openSide(true);
 shade.onclick=closeSide;
 searchEl.addEventListener("input",renderList);
