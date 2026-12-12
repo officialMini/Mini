@@ -160,6 +160,57 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:
 .agent-step.done{color:#4e7660}.agent-step.done .step-dot{border-color:#61a47a;background:#e7f4eb;color:#32784d}
 .agent-step.active{color:var(--text);font-weight:600}.agent-step.active .step-dot{border-color:#4b87dc;color:#3979ce;animation:pulse 1s infinite}
 .agent-note{margin-top:12px;padding:9px 11px;border-radius:11px;background:#f1f3f6;color:#77746f;font-size:11px;line-height:1.45}.agent-frame.finished .agent-live:before{animation:none}
+
+/* Mini professional visual refresh */
+:root{--bg:#f7f8fa;--text:#20242b;--muted:#747b87;--soft:#eef1f5;--line:#e3e7ed;--blue:#2563eb}
+body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.012em}
+#main{max-width:900px;background:linear-gradient(180deg,#fafbfc 0%,#f7f8fa 100%)}
+#topbar{padding:16px 22px;border-bottom:1px solid #e9edf2;background:#ffffffd9;backdrop-filter:blur(16px)}
+.tb{border-radius:13px;transition:background .18s ease,color .18s ease,transform .18s ease}
+.tb:hover,.sb-item:hover,.sg:hover{background:#edf1f6}
+.tb:active,button:active{transform:scale(.98)}
+#hero{padding-bottom:34px}
+#hero h1{font-size:clamp(30px,5vw,42px);font-weight:650;letter-spacing:-1.7px;color:#20242b}
+#messages{padding:24px clamp(18px,4vw,42px) 30px;scrollbar-width:thin;scrollbar-color:#cbd2dc transparent}
+.msg{margin:22px 0;animation:messageIn .22s ease both}
+.bubble{font-size:15.5px;line-height:1.75}
+.user .bubble{background:#e9eef7;border:1px solid #e1e8f2;border-radius:20px 20px 6px 20px;padding:11px 16px;color:#202b3d}
+.response-text{line-height:1.8}
+#composer-area{padding:12px 20px 18px;background:linear-gradient(180deg,#f7f8fa00,#f7f8fa 24%)}
+#composer{gap:8px;background:#fff;border:1px solid #e1e6ed;border-radius:24px;padding:13px 14px 11px;box-shadow:0 8px 28px #26364a0b,0 1px 3px #26364a08;transition:border-color .2s,box-shadow .2s}
+#composer:focus-within{border-color:#b8c9e6;box-shadow:0 8px 30px #26364a10,0 0 0 3px #2563eb12}
+#prompt{font-size:16px;line-height:1.55;padding:5px 8px 10px;color:#20242b}
+#prompt::placeholder{color:#929aa6}
+.circ{width:40px;height:40px;flex-basis:40px;background:#f0f2f5;transition:background .18s}
+.circ:hover{background:#e6eaf0}
+#send.ready{background:#202a38;color:#fff}
+#send.ready:hover{background:#34445b}
+#modelBtn{font-size:15px;font-weight:650;padding:7px 9px;color:#394252}
+#modelBtn:hover{background:#f0f3f7}
+#personality{font-size:14px}
+#modelMenu{background:#fff;border:1px solid #e5e9ef;box-shadow:0 18px 50px #17203320;border-radius:16px;padding:6px}
+.mi:hover{background:#f1f4f8}
+.mi .mt b{font-size:14px}
+#sidebar{background:#fbfcfd;border-right:1px solid #e5e9ef;box-shadow:16px 0 44px #17203314}
+#newChat{border:1px solid #e3e8ef;background:#fff;border-radius:15px;font-size:15px;font-weight:600;padding:11px 13px;box-shadow:0 2px 8px #17203308}
+.plus-dot{width:30px;height:30px;background:#2563eb}
+.sb-item,.chat-open{font-size:15px;border-radius:11px}
+.sb-sec{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9299a4}
+#search{border-color:#e2e7ee;background:#fff;border-radius:12px}
+.code-card{border-color:#dfe5ed;border-radius:15px;box-shadow:0 3px 12px #1d2b3d08}
+.code-head{background:#f1f4f8;color:#586273}
+.copy-code{border-color:#dce3ec;border-radius:9px;font-weight:600}
+.code-card pre{font-size:13px;line-height:1.7}
+.agent-frame{border-color:#e0e6ee;border-radius:17px;box-shadow:0 8px 24px #17203309}
+.up-card{border:1px solid #e5e9ef;box-shadow:0 24px 80px #11182730}
+.up-main{border-radius:13px;background:#202a38}
+.fld input,.fld textarea,.up-code input{border-color:#dfe5ec}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #2563eb35;outline-offset:2px}
+#messages::-webkit-scrollbar,.sb-scroll::-webkit-scrollbar{width:6px}
+#messages::-webkit-scrollbar-thumb,.sb-scroll::-webkit-scrollbar-thumb{background:#cbd2dc;border-radius:8px}
+@media(min-width:900px){#main{border-left:1px solid #edf0f4;border-right:1px solid #edf0f4}#composer-area{padding-left:34px;padding-right:34px}}
+@media(max-width:520px){#topbar{padding:11px 13px}#messages{padding:16px 16px 22px}#composer-area{padding:8px 11px calc(12px + env(safe-area-inset-bottom))}#composer{border-radius:21px;padding:10px}#prompt{font-size:16px}.bubble{font-size:15px}.user .bubble{max-width:90%}#hero h1{letter-spacing:-1.2px}}
+
 </style>
 </head>
 <body>
