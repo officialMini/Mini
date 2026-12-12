@@ -307,7 +307,7 @@ async function runCode(kind,src,card,btn){
    const safeSrc=src.replace(/<\/script/gi,"<\\/script");
    frame.srcdoc='<script>const S=t=>parent.postMessage({mini:'+JSON.stringify(id)+',t:String(t)},"*");const F=x=>{try{return typeof x==="string"?x:JSON.stringify(x)}catch{return String(x)}};["log","info","warn","error","debug"].forEach(k=>console[k]=(...a)=>S(a.map(F).join(" ")));window.onerror=(m,u,l,c,e)=>{S("Error: "+m+" (line "+l+")");return true};window.onunhandledrejection=e=>S("Error: "+(e.reason&&e.reason.stack||e.reason));(async()=>{try{'+safeSrc+'\n}catch(e){S("Error: "+(e.stack||e.message||e))}finally{S("__MINI_DONE__")}})();<\/script>';
    document.body.append(frame);
-   const timer=setTimeout(()=>{add("Stopped after 10 seconds to prevent a stuck program.");cleanup()},10000);
+   const runTimeout=setTimeout(()=>{add("Stopped after 10 seconds to prevent a stuck program.");cleanup()},10000);
    return;
   }
   if(kind==="py"){
