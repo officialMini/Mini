@@ -391,10 +391,31 @@ const icon = n => `<svg viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 function hydrate(root = document) { root.querySelectorAll("[data-i]").forEach(e => e.innerHTML = icon(e.dataset.i)); }
 
 /* ---------- state ---------- */
-let chats = JSON.parse(localStorage.getItem("mini_chats") || "[]");
-let projects = JSON.parse(localStorage.getItem("mini_projects") || "[]");
-let bots = JSON.parse(localStorage.getItem("mini_bots") || "[]");
-let settings = JSON.parse(localStorage.getItem("mini_settings") || '{"name":"Finn","instructions":""}');
+function safeLoad(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch (error) {
+    console.warn("Mini recovered damaged storage:", key, error);
+    return fallback;
+  }
+}
+
+let chats = safeLoad("mini_chats", []);
+let projects = safeLoad("mini_projects", []);
+let bots = safeLoad("mini_bots", []);
+let settings = safeLoad("mini_settings", {
+  name: "Finn",
+  instructions: ""
+});
+
+if (!Array.isArray(chats)) chats = [];
+if (!Array.isArray(projects)) projects = [];
+if (!Array.isArray(bots)) bots = [];
+
+if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+  settings = {name: "Finn", instructions: ""};
+}
 let currentId = null, currentProject = null, currentBot = null;
 let selectedModel = "fast", webSearch = false, imageData = null, busy = false, incognito = false, wasEmpty = false;
 
