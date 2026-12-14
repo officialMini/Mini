@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1b1b1b">
+<meta name="description" content="Mini is your friendly AI assistant.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./mini-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./mini-icon.svg">
 <title>Mini</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
@@ -255,6 +260,7 @@ textarea::placeholder{color:#7d7d7d}
         <span class="ctx" id="ctx"></span>
       </div>
       <div class="top-right">
+        <button class="pill-btn" id="installBtn" title="Install Mini as an app" onclick="installMini()" hidden><span class="ic" data-i="plus"></span><span>Install</span></button>
         <button class="pill-btn" title="Open coding workspace" onclick="openCodeEditor()"><span class="ic" data-i="code"></span><span>Code</span></button>
         <button class="pill-btn priv" id="privBtn" title="Incognito: chats aren't saved" onclick="toggleIncognito()"><span class="ic" data-i="dashed"></span><span>Private</span></button>
         <button class="ghost" title="Chat options" onclick="openChatOptions()"><span class="ic" data-i="panelR"></span></button>
@@ -318,6 +324,35 @@ textarea::placeholder{color:#7d7d7d}
 </div>
 
 <script>
+let miniInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  miniInstallPrompt = event;
+  const button = document.getElementById("installBtn");
+  if (button) button.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  miniInstallPrompt = null;
+  const button = document.getElementById("installBtn");
+  if (button) button.hidden = true;
+  if (typeof toast === "function") toast("Mini installed successfully!");
+});
+async function installMini() {
+  if (!miniInstallPrompt) {
+    toast("To install Mini, open Chrome's menu and choose Install Mini or Create shortcut.");
+    return;
+  }
+  miniInstallPrompt.prompt();
+  const choice = await miniInstallPrompt.userChoice;
+  if (choice.outcome === "accepted") toast("Installing Mini…");
+  miniInstallPrompt = null;
+  $("installBtn").hidden = true;
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Mini offline setup:", error));
+  });
+}
 const API = "https://mini-ai.finnthefishnz.workers.dev/";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
