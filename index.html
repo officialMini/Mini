@@ -639,6 +639,13 @@ function codeExtension(lang) {
   return ({html:"html",js:"js",ts:"ts",css:"css",py:"py",json:"json",txt:"txt",sh:"sh",sql:"sql",java:"java",cs:"cs",cpp:"cpp",c:"c",php:"php",rb:"rb",go:"go",rs:"rs",yaml:"yml",md:"md",xml:"xml"})[lang] || "txt";
 }
 function highlightCode(source, lang) {
+  // Keep HTML/XML source untouched after escaping. Running regex highlighters
+  // over generated span markup can accidentally rewrite the spans themselves.
+  // Accurate plain-text display is better than corrupting the user's code.
+  let safe = esc(source);
+  if (lang === "html" || lang === "xml" || lang === "txt" || lang === "md") return safe;
+  safe = safe.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g,'<span class="tok-string">$1</span>');
+  safe = safe.replace(/\b\d+(?:\.\d+)?\b/g,'<span class="tok-number">function highlightCode(source, lang) {
   let safe = esc(source);
   if (lang === "txt" || lang === "md") return safe;
   safe = safe.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g,'<span class="tok-string">$1</span>');
@@ -650,6 +657,10 @@ function highlightCode(source, lang) {
     safe = safe.replace(/\b(const|let|var|function|return|if|else|for|while|class|new|import|from|export|async|await|def|print|True|False|None)\b/g,'<span class="tok-key">$1</span>');
     safe = safe.replace(/(\/\/[^\n]*|# [^\n]*)/g,'<span class="tok-comment">$1</span>');
   }
+  return safe;
+}</span>');
+  safe = safe.replace(/\b(const|let|var|function|return|if|else|for|while|class|new|import|from|export|async|await|def|print|True|False|None)\b/g,'<span class="tok-key">$1</span>');
+  safe = safe.replace(/(\/\/[^\n]*|# [^\n]*)/g,'<span class="tok-comment">$1</span>');
   return safe;
 }
 function makeCodeBlock(language, source) {
