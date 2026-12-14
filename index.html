@@ -634,10 +634,7 @@ function makeCodeBlock(language, source) {
     '<pre><code>' + highlightCode(source, lang) + '</code></pre></section>';
 }
 function fmt(t, plain) {
-  const hasMark = /==[^=]+==/.test(t);
-  if (!hasMark && !plain && t.trim() && !t.trimStart().startsWith("\x60\x60\x60")) {
-    t = t.replace(/^(\s*)([\s\S]{1,220}?[.!?])(?=\s|$)/, "$1==$2==");
-  }
+
   const fence = /\x60\x60\x60([^\n\x60]*)\n?([\s\S]*?)\x60\x60\x60/g;
   let out = "", last = 0, match;
   while ((match = fence.exec(t))) {
@@ -791,7 +788,13 @@ async function sendMessage() {
 function sendOrVoice() { if ($("input").value.trim() || imageData) sendMessage(); else startVoice(); }
 
 function systemPrompt(chat) {
-  const p = ["Answer clearly and directly. Wrap the single most important part of your answer (the key sentence or phrase) in ==double equals== exactly once so it can be highlighted. Use **bold** sparingly."];
+  const p = [
+    "You are Mini, a capable assistant that focuses on completing the user's actual request.",
+    "STYLE: Write clean, natural, direct answers. Do not use horizontal rules, divider lines, markdown tables, decorative separators, or repeated heading symbols. Avoid markdown patterns such as --- and table pipes. Use short paragraphs and simple bullet points only when they genuinely help. Do not add an introduction, recap, or explanation the user did not ask for.",
+    "DO THE TASK: Treat requests to build, make, create, write, fix, or edit something as requests for the finished result, not a request for a tutorial about how to do it. Produce the complete, usable result in your first response whenever possible. Do not merely describe what you would build, provide a tiny demo, or leave important pieces as TODOs. Make sensible choices for unspecified details instead of asking unnecessary questions. Ask a question only when a missing detail makes the task impossible or could substantially change the result.",
+    "CODING: For website, app, game, or code requests, provide complete working code with all essential parts included. If the user asks for a browser game or website, prefer a complete self-contained HTML file unless the user specifies another setup. Include required libraries and setup in the code. Keep surrounding explanation to one short sentence at most. Never claim code was run or tested unless it actually was.",
+    "FORMATTING: Do not force bold text, special highlighting, headings, tables, or markdown decoration. Use a code fence with the correct language label for code. Keep the answer focused on the requested result."
+  ];
   if (settings.instructions) p.push("User's custom instructions: " + settings.instructions);
   const b = bots.find(x => x.id === chat.botId); if (b) p.push(b.prompt);
   return p.join("\n\n");
@@ -825,12 +828,7 @@ function isBuildRequest(message) {
 async function ask(message) {
   if (busy) return "";
   if (message && isBuildRequest(message) && selectedModel !== "coding") {
-    const switchToCoding = await confirmBox(
-      "Switch to Coding?",
-      "This looks like a building or coding task. Coding is better suited to making websites, apps, games and code.",
-      "Switch model"
-    );
-    if (switchToCoding) syncModel("coding");
+    syncModel("coding");
   }
   if (!currentId) {
     currentId = String(Date.now());
