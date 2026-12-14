@@ -337,7 +337,7 @@ window.addEventListener("appinstalled", () => {
   if (button) button.hidden = true;
   if (typeof toast === "function") toast("Mini installed successfully!");
 });
-async function installMini() {
+async async function installMini() {
   if (!miniInstallPrompt) {
     toast("To install Mini, open Chrome's menu and choose Install Mini or Create shortcut.");
     return;
@@ -691,16 +691,16 @@ function codeExtension(lang) {
   return ({html:"html",js:"js",ts:"ts",css:"css",py:"py",json:"json",txt:"txt",sh:"sh",sql:"sql",java:"java",cs:"cs",cpp:"cpp",c:"c",php:"php",rb:"rb",go:"go",rs:"rs",yaml:"yml",md:"md",xml:"xml"})[lang] || "txt";
 }
 function highlightHtml(source) {
-  return String(source).split(/(<!--[\\s\\S]*?-->|<!doctype[^>]*>|<\\/?[a-z][^>]*>)/gi).map(part => {
+  return String(source).split(/(<!--[\s\S]*?-->|<!doctype[^>]*>|<\/?[a-z][^>]*>)/gi).map(part => {
     if (!part) return "";
     if (/^<!--/.test(part)) return '<span class="tok-comment">' + esc(part) + '</span>';
     if (/^<!doctype/i.test(part)) return '<span class="tok-doctype">' + esc(part) + '</span>';
-    if (!/^<\\/?[a-z]/i.test(part)) return esc(part);
-    const m = part.match(/^(<\\/?)([a-z][\\w:-]*)([\\s\\S]*?)(\\/?>)$/i);
-    if (!m) return esc(part);
-    const attrs = esc(m[3]).replace(/([\\w:-]+)(\\s*=\\s*)(&quot;.*?&quot;|&#39;.*?&#39;|[^\\s>]+)/g,
+    if (!/^<\/?[a-z]/i.test(part)) return esc(part);
+    const match = part.match(/^(<\/?)([a-z][\w:-]*)([\s\S]*?)(\/?>)$/i);
+    if (!match) return esc(part);
+    const attrs = esc(match[3]).replace(/([\w:-]+)(\s*=\s*)(&quot;.*?&quot;|&#39;.*?&#39;|[^\s>]+)/g,
       '<span class="tok-attr">$1</span>$2<span class="tok-string">$3</span>');
-    return '<span class="tok-bracket">' + esc(m[1]) + '</span><span class="tok-tag">' + esc(m[2]) + '</span>' + attrs + '<span class="tok-bracket">' + esc(m[4]) + '</span>';
+    return '<span class="tok-bracket">' + esc(match[1]) + '</span><span class="tok-tag">' + esc(match[2]) + '</span>' + attrs + '<span class="tok-bracket">' + esc(match[4]) + '</span>';
   }).join("");
 }
 function highlightCode(source, lang) {
@@ -708,18 +708,9 @@ function highlightCode(source, lang) {
   let safe = esc(source);
   if (lang === "txt" || lang === "md") return safe;
   safe = safe.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g, '<span class="tok-string">$1</span>');
-  safe = safe.replace(/\\b\\d+(?:\\.\\d+)?\\b/g, '<span class="tok-number">function highlightCode(source, lang) {
-  // Keep HTML/XML source untouched after escaping so highlighting can never alter code.
-  let safe = esc(source);
-  if (lang === "html" || lang === "xml" || lang === "txt" || lang === "md") return safe;
-  safe = safe.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g, '<span class="tok-string">$1</span>');
   safe = safe.replace(/\b\d+(?:\.\d+)?\b/g, '<span class="tok-number">$&</span>');
   safe = safe.replace(/\b(const|let|var|function|return|if|else|for|while|class|new|import|from|export|async|await|def|print|True|False|None)\b/g, '<span class="tok-key">$1</span>');
   safe = safe.replace(/(\/\/[^\n]*|# [^\n]*)/g, '<span class="tok-comment">$1</span>');
-  return safe;
-}</span>');
-  safe = safe.replace(/\\b(const|let|var|function|return|if|else|for|while|class|new|import|from|export|async|await|def|print|True|False|None)\\b/g, '<span class="tok-key">$1</span>');
-  safe = safe.replace(/(\\/\\/[^\\n]*|# [^\\n]*)/g, '<span class="tok-comment">$1</span>');
   return safe;
 }
 function makeCodeBlock(language, source) {
