@@ -203,6 +203,34 @@ textarea::placeholder{color:#7d7d7d}
  .welcome{font-size:25px}
  .main.empty .dock{padding-bottom:40px}
 }
+
+/* HTML live preview workspace */
+.preview-dock{display:none;position:fixed;inset:0 auto 0 0;width:50%;z-index:35;background:#101010;border-right:1px solid #383838;flex-direction:column;box-shadow:18px 0 50px #0005}
+body.preview-open .preview-dock{display:flex}
+body.preview-open .app{position:absolute;inset:0 0 0 50%;width:50%;height:100dvh}
+.preview-dock-head{height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #2c2c2c;background:#191919}
+.preview-dock-title{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#eee}
+.preview-live-dot{width:7px;height:7px;border-radius:50%;background:#58c995;box-shadow:0 0 10px #58c99588}
+.preview-dock-actions{display:flex;align-items:center;gap:7px}
+.preview-dock-btn{height:32px;padding:0 12px;border:1px solid #3b3b3b;border-radius:10px;background:#252525;color:#ddd;font-size:12px;font-weight:600;transition:.16s}
+.preview-dock-btn:hover{background:#353535;border-color:#555;color:#fff}
+.preview-dock-btn.primary{background:#eee;color:#171717;border-color:#eee}
+.preview-dock-btn.primary:hover{background:#fff}
+.preview-dock iframe{width:100%;height:100%;border:0;background:white;flex:1}
+.code-toolbar{padding:10px 12px;min-height:54px}
+.code-actions{gap:7px}
+.code-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border:1px solid #414141;border-radius:9px;background:#292929;color:#e5e5e5;font:600 12px Inter,sans-serif;transition:background .16s,border-color .16s,transform .16s}
+.code-action:hover{background:#3a3a3a;border-color:#5b5b5b;color:#fff;transform:translateY(-1px)}
+.code-action[data-code-action="preview"]{background:#f1f1f1;color:#151515;border-color:#f1f1f1}
+.code-action[data-code-action="preview"]:hover{background:#fff;border-color:#fff}
+.code-language{font-size:11px;letter-spacing:.09em;color:#b8b8b8}
+@media(max-width:760px){
+ body.preview-open .preview-dock{width:100%;z-index:55}
+ body.preview-open .app{display:none}
+ .preview-dock-head{padding:0 10px}
+ .preview-dock-btn{padding:0 9px}
+}
+
 </style>
 </head>
 <body>
@@ -270,6 +298,18 @@ textarea::placeholder{color:#7d7d7d}
       <div class="footer">Mini can make mistakes. Check important information.</div>
     </div>
   </main>
+</div>
+
+
+<div class="preview-dock" id="previewDock" aria-label="HTML live preview">
+  <div class="preview-dock-head">
+    <div class="preview-dock-title"><span class="preview-live-dot"></span>Live HTML preview</div>
+    <div class="preview-dock-actions">
+      <button class="preview-dock-btn" id="previewRefresh">↻ Refresh</button>
+      <button class="preview-dock-btn" id="previewClose">Close</button>
+    </div>
+  </div>
+  <iframe id="livePreview" title="Running HTML preview" sandbox="allow-scripts allow-forms allow-modals"></iframe>
 </div>
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="card" id="card"></div></div>
@@ -622,10 +662,10 @@ function highlightCode(source, lang) {
 }
 function makeCodeBlock(language, source) {
   const lang = codeLanguage(language, source);
-  const preview = lang === "html" ? '<button class="code-action" data-code-action="preview">Preview</button>' : "";
+  const preview = lang === "html" ? '<button class="code-action" data-code-action="preview">▶ Run</button>' : "";
   return '<section class="code-card" data-language="' + esc(lang) + '">' +
     '<div class="code-toolbar"><span class="code-language">' + esc(lang) + '</span><div class="code-actions">' +
-    preview + '<button class="code-action" data-code-action="copy">Copy code</button>' +
+    preview + '<button class="code-action" data-code-action="copy">Copy</button>' +
     '<button class="code-action" data-code-action="download">Download</button></div></div>' +
     '<pre><code>' + highlightCode(source, lang) + '</code></pre></section>';
 }
@@ -654,13 +694,17 @@ async function copyCode(source) {
     toast("Code copied");
   } catch (err) { toast("Couldn't copy code"); }
 }
+let currentPreviewHTML = "";
 function previewHTML(source) {
-  openModal((card, done) => {
-    card.innerHTML = '<h2>HTML preview</h2><div class="preview-wrap"><iframe class="preview-frame" title="HTML preview" sandbox="allow-scripts"></iframe></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="primary" data-preview-close>Close preview</button></div>';
-    card.querySelector("iframe").srcdoc = source;
-    card.querySelector("[data-preview-close]").onclick = () => done();
-  }, true);
+  currentPreviewHTML = source;
+  $("livePreview").srcdoc = source;
+  document.body.classList.add("preview-open");
 }
+$("previewClose").onclick = () => document.body.classList.remove("preview-open");
+$("previewRefresh").onclick = () => {
+  $("livePreview").srcdoc = currentPreviewHTML;
+  toast("Preview refreshed");
+};
 function wireCodeBlocks(root) {
   root.querySelectorAll(".code-card").forEach(card => {
     const code = card.querySelector("pre code");
@@ -783,7 +827,7 @@ function systemPrompt(chat) {
     "You are Mini, a capable assistant that focuses on completing the user's actual request.",
     "STYLE: Write clean, natural, direct answers. Do not use horizontal rules, divider lines, markdown tables, decorative separators, or repeated heading symbols. Avoid markdown patterns such as --- and table pipes. Use short paragraphs and simple bullet points only when they genuinely help. Do not add an introduction, recap, or explanation the user did not ask for.",
     "DO THE TASK: Treat requests to build, make, create, write, fix, or edit something as requests for the finished result, not a request for a tutorial about how to do it. Produce the complete, usable result in your first response whenever possible. Do not merely describe what you would build, provide a tiny demo, or leave important pieces as TODOs. Make sensible choices for unspecified details instead of asking unnecessary questions. Ask a question only when a missing detail makes the task impossible or could substantially change the result.",
-    "STRICT CODING OUTPUT RULE: For a website, web page, browser app, or browser game, start immediately with exactly one ```html code fence. Put the entire working project in ONE self-contained HTML document, with CSS in <style> and JavaScript in <script>. Do not list files, split files, or add an introduction or setup instructions. Never use markdown tables for code projects. Make the result polished, responsive, interactive, and complete.",
+    "HTML ONLY OUTPUT RULE: Whenever the user asks you to write, build, fix, or change code for a website, app, tool, game, or browser experience, output ONLY one ```html code fence containing one complete, self-contained HTML document. Put all CSS inside <style> and all JavaScript inside <script>. Never output separate CSS, JavaScript, Python, or other code files. Do not add explanations before or after the code. If the user asks for a non-code answer, answer normally.",
     "FINISH THE CODE: A short complete working result is better than a huge unfinished result. Keep code compact enough to fit in one response. Before finishing, close every HTML tag, CSS block, JavaScript block, string, bracket, and code fence. Do not stop halfway through a function or element. Do not say the code is complete if it is cut off. Prioritise the core working website over excessive features or long explanations. If the request is too large, simplify the implementation so the single file is complete.",
     "CLEAN OUTPUT: Never output decorative symbol noise, random punctuation, repeated dashes, semicolons, equals signs, braces, brackets, pipes, or backslashes outside valid code. Do not output strings such as ---;;;--==++}}}[[]]{{{||||\\. Do not add fake loading text, malformed markdown, or strange separators. Use normal readable text and valid code only. In HTML, CSS, and JavaScript, punctuation is allowed only where valid syntax requires it.",
     "CODING: For every request to code, build, make, create, fix, or write software, output the actual implementation in the same response. Never claim you made something without including it. Start with the code, not a promise or announcement. Use the correct fenced language label. Do not output empty code fences, pseudo-code, TODOs, or placeholders instead of requested functionality. Choose sensible defaults and implement requested features, controls, and interactions. Keep explanations minimal. Never claim code was run or tested unless it actually was.",
