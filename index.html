@@ -75,8 +75,18 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .bubble mark{background:rgba(47,124,246,.28);color:#cfe3ff;padding:1px 5px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .bubble strong{font-weight:600}
 .bubble code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:#262626;padding:1px 5px;border-radius:5px}
-.bubble pre{background:#141414;border:1px solid #2c2c2c;border-radius:12px;padding:12px 14px;overflow-x:auto;margin:8px 0;white-space:pre}
-.bubble pre code{background:none;padding:0}
+.bubble pre{background:#141414;border:0;border-radius:0 0 12px 12px;padding:13px 14px;overflow:auto;margin:0;white-space:pre;max-width:100%;font-size:13px;line-height:1.65}
+.bubble pre code{background:none;padding:0;font-size:13px}
+.code-card{margin:13px 0;border:1px solid #343434;border-radius:13px;overflow:hidden;background:#141414;max-width:100%;font-family:Inter,sans-serif}
+.code-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:#202020;border-bottom:1px solid #303030;min-height:42px}
+.code-language{font:600 11px Inter,sans-serif;letter-spacing:.08em;color:#c8c8c8;text-transform:uppercase}
+.code-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.code-action{padding:5px 8px;border:1px solid #3a3a3a;border-radius:7px;color:#c9c9c9;font:500 11px Inter,sans-serif;background:#252525}
+.code-action:hover{background:#333;color:#fff}
+.code-card pre{border:0;border-radius:0}
+.code-card .tok-key{color:#c792ea}.code-card .tok-string{color:#c3e88d}.code-card .tok-comment{color:#777f8b;font-style:italic}.code-card .tok-number{color:#f78c6c}.code-card .tok-tag{color:#f07178}.code-card .tok-attr{color:#ffcb6b}
+.preview-frame{display:block;width:100%;height:min(70vh,620px);border:0;background:#fff;border-radius:10px}
+.preview-wrap{padding:10px;background:#111;border:1px solid #333;border-radius:12px;margin-top:12px}
 .bubble img{max-width:250px;max-height:220px;border-radius:12px;display:block;margin-bottom:8px}
 .meta{font-size:12px;color:var(--muted)}
 
@@ -586,13 +596,92 @@ function shuffleWelcome() {
 function fillPrompt(t) { const i = $("input"); i.value = t; resizeInput(i); i.focus(); i.setSelectionRange(t.length, t.length); }
 
 /* ---------- rendering ---------- */
+function codeLanguage(raw, body) {
+  let lang = String(raw || "").trim().toLowerCase().split(/\s+/)[0];
+  if (!lang) {
+    const t = body.trim();
+    if (/^(<!doctype html|<html|<head|<body|<div|<section|<main)/i.test(t)) lang = "html";
+    else if (/^(const |let |var |function |import |export |document\.|console\.)/.test(t)) lang = "js";
+    else lang = "txt";
+  }
+  const aliases = {javascript:"js",typescript:"ts",python:"py",plaintext:"txt",text:"txt",htm:"html",shell:"sh",bash:"sh",yml:"yaml",markdown:"md"};
+  return aliases[lang] || lang || "txt";
+}
+function codeExtension(lang) {
+  return ({html:"html",js:"js",ts:"ts",css:"css",py:"py",json:"json",txt:"txt",sh:"sh",sql:"sql",java:"java",cs:"cs",cpp:"cpp",c:"c",php:"php",rb:"rb",go:"go",rs:"rs",yaml:"yml",md:"md",xml:"xml"})[lang] || "txt";
+}
+function highlightCode(source, lang) {
+  let safe = esc(source);
+  if (lang === "txt" || lang === "md") return safe;
+  safe = safe.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g,'<span class="tok-string">$1</span>');
+  safe = safe.replace(/\b\d+(?:\.\d+)?\b/g,'<span class="tok-number">$&</span>');
+  if (lang === "html" || lang === "xml") {
+    safe = safe.replace(/(&lt;\/?)([a-zA-Z][\w-]*)/g,'$1<span class="tok-tag">$2</span>');
+    safe = safe.replace(/(\s)([a-zA-Z-]+)(=)/g,'$1<span class="tok-attr">$2</span>$3');
+  } else {
+    safe = safe.replace(/\b(const|let|var|function|return|if|else|for|while|class|new|import|from|export|async|await|def|print|True|False|None)\b/g,'<span class="tok-key">$1</span>');
+    safe = safe.replace(/(\/\/[^\n]*|# [^\n]*)/g,'<span class="tok-comment">$1</span>');
+  }
+  return safe;
+}
+function makeCodeBlock(language, source) {
+  const lang = codeLanguage(language, source);
+  const preview = lang === "html" ? '<button class="code-action" data-code-action="preview">Preview</button>' : "";
+  return '<section class="code-card" data-language="' + esc(lang) + '">' +
+    '<div class="code-toolbar"><span class="code-language">' + esc(lang) + '</span><div class="code-actions">' +
+    preview + '<button class="code-action" data-code-action="copy">Copy code</button>' +
+    '<button class="code-action" data-code-action="download">Download</button></div></div>' +
+    '<pre><code>' + highlightCode(source, lang) + '</code></pre></section>';
+}
 function fmt(t, plain) {
   const hasMark = /==[^=]+==/.test(t);
-  const parts = t.split("```");
-  if (!hasMark && !plain && parts[0].trim()) parts[0] = parts[0].replace(/^(\s*)([\s\S]{1,220}?[.!?])(?=\s|$)/, "$1==$2==");
-  return parts.map((p, i) => i % 2
-    ? `<pre><code>${esc(p.replace(/^[\w+-]*\n/, ""))}</code></pre>`
-    : esc(p).replace(/==([\s\S]+?)==/g, "<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>")).join("");
+  if (!hasMark && !plain && t.trim() && !t.trimStart().startsWith("\x60\x60\x60")) {
+    t = t.replace(/^(\s*)([\s\S]{1,220}?[.!?])(?=\s|$)/, "$1==$2==");
+  }
+  const fence = /\x60\x60\x60([^\n\x60]*)\n?([\s\S]*?)\x60\x60\x60/g;
+  let out = "", last = 0, match;
+  while ((match = fence.exec(t))) {
+    out += esc(t.slice(last, match.index)).replace(/==([\s\S]+?)==/g,"<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>").replace(/\x60([^\x60\n]+)\x60/g,"<code>$1</code>");
+    out += makeCodeBlock(match[1], match[2].replace(/\n$/, ""));
+    last = match.index + match[0].length;
+  }
+  out += esc(t.slice(last)).replace(/==([\s\S]+?)==/g,"<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>").replace(/\x60([^\x60\n]+)\x60/g,"<code>$1</code>");
+  return out;
+}
+async function copyCode(source) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(source);
+    else {
+      const box = document.createElement("textarea");
+      box.value = source; box.style.position = "fixed"; box.style.opacity = "0";
+      document.body.appendChild(box); box.select();
+      const copied = document.execCommand("copy"); box.remove();
+      if (!copied) throw new Error("Copy failed");
+    }
+    toast("Code copied");
+  } catch (err) { toast("Couldn't copy code"); }
+}
+function previewHTML(source) {
+  openModal((card, done) => {
+    card.innerHTML = '<h2>HTML preview</h2><div class="preview-wrap"><iframe class="preview-frame" title="HTML preview" sandbox="allow-scripts"></iframe></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="primary" data-preview-close>Close preview</button></div>';
+    card.querySelector("iframe").srcdoc = source;
+    card.querySelector("[data-preview-close]").onclick = () => done();
+  }, true);
+}
+function wireCodeBlocks(root) {
+  root.querySelectorAll(".code-card").forEach(card => {
+    const code = card.querySelector("pre code");
+    if (!code) return;
+    const source = code.textContent, lang = card.dataset.language || "txt";
+    card.querySelectorAll("[data-code-action]").forEach(button => {
+      button.onclick = () => {
+        const action = button.dataset.codeAction;
+        if (action === "copy") copyCode(source);
+        else if (action === "download") downloadFile("mini-code." + codeExtension(lang), source, "text/plain;charset=utf-8");
+        else if (action === "preview" && lang === "html") previewHTML(source);
+      };
+    });
+  });
 }
 function fmtSecs(s) { return s < 1 ? "<1s" : s < 10 ? s.toFixed(1) + "s" : Math.round(s) + "s"; }
 
@@ -608,7 +697,7 @@ function renderChat() {
     const bubble = document.createElement("div"); bubble.className = "bubble";
     if (m.image) { const img = document.createElement("img"); img.src = m.image; bubble.appendChild(img); }
     const text = document.createElement("div");
-    if (m.role === "assistant") text.innerHTML = fmt(m.content, m.err); else text.textContent = m.content;
+    if (m.role === "assistant") { text.innerHTML = fmt(m.content, m.err); wireCodeBlocks(text); } else text.textContent = m.content;
     bubble.appendChild(text); wrap.appendChild(bubble);
     if (m.role === "assistant" && (m.model || m.ms)) {
       const meta = document.createElement("div"); meta.className = "meta";
