@@ -205,9 +205,9 @@ textarea::placeholder{color:#7d7d7d}
 }
 
 /* HTML live preview workspace */
-.preview-dock{display:none;position:fixed;inset:0 auto 0 0;width:50%;z-index:35;background:#101010;border-right:1px solid #383838;flex-direction:column;box-shadow:18px 0 50px #0005}
+.preview-dock{display:none;position:fixed;inset:0 0 0 auto;width:50%;z-index:35;background:#101010;border-left:1px solid #383838;flex-direction:column;box-shadow:-18px 0 50px #0005}
 body.preview-open .preview-dock{display:flex}
-body.preview-open .app{position:absolute;inset:0 0 0 50%;width:50%;height:100dvh}
+body.preview-open .app{position:absolute;inset:0 50% 0 0;width:50%;height:100dvh}
 .preview-dock-head{height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #2c2c2c;background:#191919}
 .preview-dock-title{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#eee}
 .preview-live-dot{width:7px;height:7px;border-radius:50%;background:#58c995;box-shadow:0 0 10px #58c99588}
@@ -225,7 +225,7 @@ body.preview-open .app{position:absolute;inset:0 0 0 50%;width:50%;height:100dvh
 .code-action[data-code-action="preview"]:hover{background:#fff;border-color:#fff}
 .code-language{font-size:11px;letter-spacing:.09em;color:#b8b8b8}
 @media(max-width:760px){
- body.preview-open .preview-dock{width:100%;z-index:55}
+ body.preview-open .preview-dock{width:100%;z-index:55;inset:0}
  body.preview-open .app{display:none}
  .preview-dock-head{padding:0 10px}
  .preview-dock-btn{padding:0 9px}
@@ -697,7 +697,10 @@ async function copyCode(source) {
 let currentPreviewHTML = "";
 function previewHTML(source) {
   currentPreviewHTML = source;
-  $("livePreview").srcdoc = source;
+  const frame = $("livePreview");
+  // Render the HTML document inside a real sandboxed browser iframe.
+  // The iframe displays the page output, never the source code.
+  frame.srcdoc = source;
   document.body.classList.add("preview-open");
 }
 $("previewClose").onclick = () => document.body.classList.remove("preview-open");
