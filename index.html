@@ -93,6 +93,18 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .editor-tools button{padding:7px 11px;border:1px solid #3a3a3a;border-radius:9px;background:#242424;font-size:12px}
 .editor-tools button.primary{background:#eee;color:#111;border-color:#eee}
 .editor-body{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;min-height:0;flex:1}
+.preview-workspace{display:none;position:fixed;inset:0;background:#101010;z-index:85;flex-direction:column}
+.preview-workspace.open{display:flex}
+.preview-workspace .editor-head{background:#171717}
+.preview-workspace-body{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1fr);gap:12px;padding:12px;min-height:0;flex:1}
+.preview-ai-pane,.preview-result-pane{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid #333;border-radius:14px;overflow:hidden;background:#171717}
+.preview-pane-title{padding:12px 15px;border-bottom:1px solid #303030;color:#aaa;font-size:11px;text-transform:uppercase;letter-spacing:.08em;flex-shrink:0}
+#previewChat{padding:18px;overflow:auto;min-height:0;flex:1}
+#previewChat .message{margin-bottom:20px}
+#previewChat .bubble{max-width:100%}
+#previewChat .code-toolbar-actions{display:none}
+#previewResult{flex:1;width:100%;height:100%;border:0;background:#fff}
+@media(max-width:760px){.preview-workspace-body{grid-template-columns:1fr;grid-template-rows:minmax(180px,42%) minmax(0,1fr);padding:8px;gap:8px}.preview-workspace .editor-head{align-items:flex-start;flex-wrap:wrap}.preview-workspace .editor-title{padding-top:7px}}
 .editor-pane{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid #333;border-radius:12px;overflow:hidden;background:#171717}
 .editor-pane-head{padding:10px 12px;border-bottom:1px solid #303030;color:#aaa;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 #codeEditor{flex:1;width:100%;min-height:0;resize:none;border:0;outline:0;background:#151515;color:#e7e7e7;padding:15px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
@@ -261,7 +273,6 @@ textarea::placeholder{color:#7d7d7d}
       </div>
       <div class="top-right">
         <button class="pill-btn" id="installBtn" title="Install Mini as an app" onclick="installMini()" hidden><span class="ic" data-i="plus"></span><span>Install</span></button>
-        <button class="pill-btn" title="Open coding workspace" onclick="openCodeEditor()"><span class="ic" data-i="code"></span><span>Code</span></button>
         <button class="pill-btn priv" id="privBtn" title="Incognito: chats aren't saved" onclick="toggleIncognito()"><span class="ic" data-i="dashed"></span><span>Private</span></button>
         <button class="ghost" title="Chat options" onclick="openChatOptions()"><span class="ic" data-i="panelR"></span></button>
       </div>
@@ -313,6 +324,20 @@ textarea::placeholder{color:#7d7d7d}
   <div class="editor-body">
     <section class="editor-pane"><div class="editor-pane-head">HTML / CSS / JavaScript</div><textarea id="codeEditor" spellcheck="false" aria-label="Code editor"></textarea></section>
     <section class="editor-pane"><div class="editor-pane-head">Live preview</div><iframe id="codePreview" title="Code preview" sandbox="allow-scripts allow-forms allow-modals"></iframe></section>
+  </div>
+</div>
+<div class="preview-workspace" id="previewWorkspace">
+  <header class="editor-head">
+    <div class="editor-title">Mini <span style="color:#777;font-weight:400">· Preview</span></div>
+    <div class="editor-tools">
+      <button onclick="copyPreviewSource()">Copy code</button>
+      <button onclick="downloadPreviewSource()">Download</button>
+      <button class="primary" onclick="closePreviewWorkspace()">Close</button>
+    </div>
+  </header>
+  <div class="preview-workspace-body">
+    <section class="preview-ai-pane"><div class="preview-pane-title">Mini AI · Conversation</div><div id="previewChat"></div></section>
+    <section class="preview-result-pane"><div class="preview-pane-title">Live preview</div><iframe id="previewResult" title="Mini live preview" sandbox="allow-scripts allow-forms allow-modals"></iframe></section>
   </div>
 </div>
 <div class="voice" id="voice">
@@ -950,8 +975,29 @@ function openCodeEditorFromButton(button) {
   const card = button.closest(".code-card");
   openCodeEditor(codeFromButton(button), card?.querySelector(".code-language")?.textContent || "html");
 }
+function openPreviewWorkspace(code, language = "html") {
+  activeCodeLanguage = (language || "html").toLowerCase();
+  const sourceChat = $("chat");
+  const previewChat = $("previewChat");
+  previewChat.innerHTML = "";
+  if (sourceChat) {
+    const copy = sourceChat.cloneNode(true);
+    copy.querySelectorAll("button").forEach(b => b.remove());
+    previewChat.appendChild(copy);
+  }
+  $("previewWorkspace").classList.add("open");
+  document.body.style.overflow = "hidden";
+  runPreviewInto($("previewResult"), code, activeCodeLanguage);
+}
+function closePreviewWorkspace() {
+  $("previewWorkspace").classList.remove("open");
+  document.body.style.overflow = "";
+}
 function previewCodeFromButton(button) {
-  openCodeEditorFromButton(button);
+  const card = button.closest(".code-card");
+  const code = codeFromButton(button);
+  const language = card?.querySelector(".code-language")?.textContent || "html";
+  openPreviewWorkspace(code, language);
 }
 function copyCodeFromButton(button) {
   const code = codeFromButton(button);
@@ -967,16 +1013,28 @@ function downloadCodeFromButton(button) {
   const blob = new Blob([code], {type:"text/plain;charset=utf-8"});
   const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "mini-code." + ext; a.click(); URL.revokeObjectURL(url);
 }
-function runCode() {
-  const code = $("codeEditor").value;
-  const lang = activeCodeLanguage;
+function buildPreviewDocument(code, lang) {
   const openScript = "<" + "script>";
   const closeScript = "<" + "/script>";
-  const html = /html|htm|xml/i.test(lang) ? code :
+  return /html|htm|xml/i.test(lang) ? code :
     /css/i.test(lang) ? "<!doctype html><html><head><style>" + code + "</style></head><body><h2>CSS preview</h2><p>Your CSS is running in this preview.</p></body></html>" :
-    /javascript|js/i.test(lang) ? "<!doctype html><html><body><pre id='out'></pre>" + openScript + "try{" + code.replace(/<\/script/gi, "<\/script") + "}catch(e){document.getElementById('out').textContent=e.stack}" + closeScript + "</body></html>" :
+    /javascript|js/i.test(lang) ? "<!doctype html><html><body><pre id='out'></pre>" + openScript + "try{" + code + "}catch(e){document.getElementById('out').textContent=e.stack}" + closeScript + "</body></html>" :
     "<!doctype html><html><body style='font:14px sans-serif;padding:20px'><h3>Preview supports HTML, CSS and JavaScript</h3><p>Open an HTML file or paste HTML to run it here.</p></body></html>";
-  $("codePreview").srcdoc = html;
+}
+function runPreviewInto(frame, code, lang) {
+  if (frame) frame.srcdoc = buildPreviewDocument(code, lang);
+}
+function runCode() {
+  runPreviewInto($("codePreview"), $("codeEditor").value, activeCodeLanguage);
+}
+async function copyPreviewSource() {
+  try { await navigator.clipboard.writeText($("previewResult").srcdoc); toast("Code copied"); }
+  catch (e) { toast("Couldn't copy code"); }
+}
+function downloadPreviewSource() {
+  const blob = new Blob([$("previewResult").srcdoc], {type:"text/html;charset=utf-8"});
+  const url = URL.createObjectURL(blob); const a = document.createElement("a");
+  a.href = url; a.download = "mini-preview.html"; a.click(); URL.revokeObjectURL(url);
 }
 async function copyCode() {
   try { await navigator.clipboard.writeText($("codeEditor").value); toast("Code copied"); }
