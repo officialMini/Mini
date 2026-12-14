@@ -98,7 +98,9 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .code-action{padding:5px 8px;border:1px solid #3a3a3a;border-radius:7px;color:#c9c9c9;font:500 11px Inter,sans-serif;background:#252525}
 .code-action:hover{background:#333;color:#fff}
 .code-card pre{border:0;border-radius:0}
-.code-card .tok-key{color:#c792ea}.code-card .tok-string{color:#c3e88d}.code-card .tok-comment{color:#777f8b;font-style:italic}.code-card .tok-number{color:#f78c6c}.code-card .tok-tag{color:#f07178}.code-card .tok-attr{color:#ffcb6b}
+.code-card .tok-key{color:#c792ea}.code-card .tok-string{color:#c3e88d}.code-card .tok-comment{color:#777f8b;font-style:italic}.code-card .tok-number{color:#f78c6c}.code-card .tok-tag{color:#f07178;font-weight:600}.code-card .tok-attr{color:#ffcb6b}.code-card .tok-bracket{color:#f07178}.code-card .tok-doctype{color:#89ddff}
+.chat-limit{margin:24px auto;padding:18px;max-width:560px;border:1px solid var(--border);border-radius:16px;text-align:center;background:var(--panel)}
+.chat-limit p{margin:6px 0 14px;color:var(--muted);font-size:13px}.chat-limit button{border:0;border-radius:10px;padding:10px 15px;background:var(--text);color:var(--bg);font-weight:600}
 .preview-frame{display:block;width:100%;height:min(70vh,620px);border:0;background:#fff;border-radius:10px}
 .preview-wrap{padding:10px;background:#111;border:1px solid #333;border-radius:12px;margin-top:12px}
 .bubble img{max-width:250px;max-height:220px;border-radius:12px;display:block;margin-bottom:8px}
@@ -448,6 +450,21 @@ function newChat() {
   currentId = null; removeImage(); shuffleWelcome();
   renderChat(); renderHistory(); closeMobileSidebar(); $("input").focus();
 }
+function userQuestionCount(chat) {
+  return chat ? chat.messages.filter(m => m.role === "user").length : 0;
+}
+function continueChat() {
+  const previous = currentChat();
+  if (!previous) return;
+  const transcript = previous.messages.map(m => (m.role === "user" ? "User: " : "Mini: ") + (m.content || "")).join("\\n");
+  const carryContext = ("Previous chat: " + (previous.title || "Untitled chat") + "\\nContinue naturally from this conversation. Treat the following as context, not as a new request:\\n" + transcript).slice(-18000);
+  const id = String(Date.now());
+  const next = {id, title:"Continued: " + (previous.title || "Chat").slice(0,32), titleAuto:false, messages:[], carryContext};
+  if (previous.projectId) next.projectId = previous.projectId;
+  if (previous.botId) next.botId = previous.botId;
+  chats.push(next); currentId = id; save(); renderChat(); renderHistory(); closeMobileSidebar();
+  $("input").focus(); toast("New chat started with your previous chat's context");
+}
 function openChat(id) { currentId = id; renderChat(); renderHistory(); closeMobileSidebar(); }
 function deleteChat(id) {
   chats = chats.filter(c => c.id !== id);
@@ -638,7 +655,26 @@ function codeLanguage(raw, body) {
 function codeExtension(lang) {
   return ({html:"html",js:"js",ts:"ts",css:"css",py:"py",json:"json",txt:"txt",sh:"sh",sql:"sql",java:"java",cs:"cs",cpp:"cpp",c:"c",php:"php",rb:"rb",go:"go",rs:"rs",yaml:"yml",md:"md",xml:"xml"})[lang] || "txt";
 }
+function highlightHtml(source) {
+  return String(source).split(/(<!--[\\s\\S]*?-->|<!doctype[^>]*>|<\\/?[a-z][^>]*>)/gi).map(part => {
+    if (!part) return "";
+    if (/^<!--/.test(part)) return '<span class="tok-comment">' + esc(part) + '</span>';
+    if (/^<!doctype/i.test(part)) return '<span class="tok-doctype">' + esc(part) + '</span>';
+    if (!/^<\\/?[a-z]/i.test(part)) return esc(part);
+    const m = part.match(/^(<\\/?)([a-z][\\w:-]*)([\\s\\S]*?)(\\/?>)$/i);
+    if (!m) return esc(part);
+    let attrs = esc(m[3]).replace(/([\\w:-]+)(\\s*=\\s*)(&quot;.*?&quot;|&#39;.*?&#39;|[^\\s>]+)/g,
+      '<span class="tok-attr">$1</span>$2<span class="tok-string">$3</span>');
+    attrs = attrs.replace(/([\\w:-]+)(?=\\s|$)/g, (v) => '<span class="tok-attr">' + v + '</span>');
+    return '<span class="tok-bracket">' + esc(m[1]) + '</span><span class="tok-tag">' + esc(m[2]) + '</span>' + attrs + '<span class="tok-bracket">' + esc(m[4]) + '</span>';
+  }).join("");
+}
 function highlightCode(source, lang) {
+  if (lang === "html" || lang === "xml") return highlightHtml(source);
+  let safe = esc(source);
+  if (lang === "txt" || lang === "md") return safe;
+  safe = safe.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g, '<span class="tok-string">$1</span>');
+  safe = safe.replace(/\\b\\d+(?:\\.\\d+)?\\b/g, '<span class="tok-number">function highlightCode(source, lang) {
   // Keep HTML/XML source untouched after escaping so highlighting can never alter code.
   let safe = esc(source);
   if (lang === "html" || lang === "xml" || lang === "txt" || lang === "md") return safe;
@@ -647,11 +683,15 @@ function highlightCode(source, lang) {
   safe = safe.replace(/\b(const|let|var|function|return|if|else|for|while|class|new|import|from|export|async|await|def|print|True|False|None)\b/g, '<span class="tok-key">$1</span>');
   safe = safe.replace(/(\/\/[^\n]*|# [^\n]*)/g, '<span class="tok-comment">$1</span>');
   return safe;
+}</span>');
+  safe = safe.replace(/\\b(const|let|var|function|return|if|else|for|while|class|new|import|from|export|async|await|def|print|True|False|None)\\b/g, '<span class="tok-key">$1</span>');
+  safe = safe.replace(/(\\/\\/[^\\n]*|# [^\\n]*)/g, '<span class="tok-comment">$1</span>');
+  return safe;
 }
 function makeCodeBlock(language, source) {
   const lang = codeLanguage(language, source);
   return '<section class="code-card"><div class="code-toolbar"><span class="code-language">' +
-    esc(lang) + '</span><div class="code-toolbar-actions"><button class="code-action" onclick="openCodeEditorFromButton(this)">Open in editor</button><button class="code-action" onclick="previewCodeFromButton(this)">Preview</button></div></div><pre><code>' + highlightCode(source, lang) +
+    esc(lang) + '</span><div class="code-toolbar-actions"><button class="code-action" onclick="openCodeEditorFromButton(this)">Open in editor</button><button class="code-action" onclick="previewCodeFromButton(this)">Preview</button><button class="code-action" onclick="copyCodeFromButton(this)">Copy</button><button class="code-action" onclick="downloadCodeFromButton(this)">Download</button></div></div><pre><code>' + highlightCode(source, lang) +
     '</code></pre></section>';
 }
 function fmt(t, plain) {
@@ -690,6 +730,12 @@ function renderChat() {
     }
     chat.appendChild(wrap);
   });
+  if (userQuestionCount(data) >= 50) {
+    const limit = document.createElement("div");
+    limit.className = "chat-limit";
+    limit.innerHTML = '<strong>You have reached the 50-question limit for this chat.</strong><p>Start a new chat and Mini will carry on with the context from this conversation.</p><button onclick="continueChat()">Continue in a new chat</button>';
+    chat.appendChild(limit);
+  }
   scrollBottom();
 }
 function scrollBottom() { const s = $("stage"); s.scrollTop = s.scrollHeight; }
@@ -769,6 +815,7 @@ async function sendMessage() {
   if (busy) return;
   const input = $("input"), message = input.value.trim();
   if (!message && !imageData) return;
+  if (userQuestionCount(currentChat()) >= 50) { toast("This chat has reached 50 questions. Use Continue in a new chat."); renderChat(); return; }
   input.value = ""; input.style.height = "auto";
   await ask(message); input.focus();
 }
@@ -848,6 +895,20 @@ function openCodeEditorFromButton(button) {
 function previewCodeFromButton(button) {
   openCodeEditorFromButton(button);
 }
+function copyCodeFromButton(button) {
+  const code = codeFromButton(button);
+  navigator.clipboard?.writeText(code).then(() => toast("Code copied")).catch(() => {
+    const box = document.createElement("textarea"); box.value = code; document.body.appendChild(box); box.select(); document.execCommand("copy"); box.remove(); toast("Code copied");
+  });
+}
+function downloadCodeFromButton(button) {
+  const card = button.closest(".code-card");
+  const code = codeFromButton(button);
+  const lang = (card?.querySelector(".code-language")?.textContent || "html").toLowerCase();
+  const ext = /css/.test(lang) ? "css" : /javascript|js/.test(lang) ? "js" : /python|py/.test(lang) ? "py" : /json/.test(lang) ? "json" : "html";
+  const blob = new Blob([code], {type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "mini-code." + ext; a.click(); URL.revokeObjectURL(url);
+}
 function runCode() {
   const code = $("codeEditor").value;
   const lang = activeCodeLanguage;
@@ -878,6 +939,7 @@ async function ask(message) {
     chats.push(c);
   }
   const chat = currentChat();
+  if (userQuestionCount(chat) >= 50) { renderChat(); toast("This chat has reached 50 questions. Continue in a new chat."); return ""; }
   const requestModel = selectedModel === "coding" || isCodingRequest(message) ? "coding" : selectedModel;
   const hasImg = !!imageData, label = MODELS.find(m => m[0] === selectedModel)[1];
   chat.messages.push({ role: "user", content: message || "What is in this image?", image: imageData });
@@ -894,7 +956,7 @@ async function ask(message) {
     // Fast mode sends only the latest 12 messages to reduce input processing time.
     // The full conversation stays saved locally in Mini.
     const recentMessages = requestModel === "fast" ? chat.messages.slice(-12) : chat.messages;
-    const messages = [{ role: "system", content: systemPrompt(chat, requestModel) }].concat(recentMessages.map(m =>
+    const messages = [{ role: "system", content: systemPrompt(chat, requestModel) }].concat(chat.carryContext ? [{ role: "system", content: chat.carryContext }] : []).concat(recentMessages.map(m =>
       m.role === "user" && m.image
         ? { role: "user", content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: m.image } }] }
         : { role: m.role, content: m.content }));
