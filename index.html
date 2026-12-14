@@ -739,6 +739,12 @@ function renderChat() {
     const text = document.createElement("div");
     if (m.role === "assistant") { text.innerHTML = fmt(m.content, m.err); wireCodeBlocks(text); } else text.textContent = m.content;
     bubble.appendChild(text); wrap.appendChild(bubble);
+    if (m.role === "assistant" && Number.isFinite(Number(m.ms)) && Number(m.ms) > 0) {
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = "Thought for " + fmtSecs(Number(m.ms) / 1000);
+      wrap.appendChild(meta);
+    }
     chat.appendChild(wrap);
   });
   scrollBottom();
@@ -939,7 +945,7 @@ async function ask(message) {
   const steps = ["Reading your message"];
   if (hasImg) steps.push("Looking at your image");
   if (webSearch) steps.push("Searching the web");
-  steps.push("Thinking it through (" + label + ")", "Writing the answer");
+  steps.push("Thinking it through", "Writing the answer");
   busy = true; $("send").disabled = true;
   const stop = startThinking(steps);
   let reply = "", ms = 0;
@@ -954,7 +960,9 @@ async function ask(message) {
     reply = data.reply;
     chat.messages.push({ role: "assistant", content: reply, model: data.model || selectedModel, ms });
   } catch (err) {
-    ms = stop(); reply = "Sorry, something went wrong: " + err.message;
+    ms = stop();
+    console.error("Mini API error:", err);
+    reply = "I couldn't complete that response. Please try again in a moment.";
     chat.messages.push({ role: "assistant", content: reply, err: true, ms });
   } finally {
     stop(); busy = false; $("send").disabled = false; save(); renderChat();
