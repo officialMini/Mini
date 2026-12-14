@@ -79,6 +79,20 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .bubble pre code{background:none;padding:0;font-size:13px}
 .code-card{margin:13px 0;border:1px solid #343434;border-radius:13px;overflow:hidden;background:#141414;max-width:100%;font-family:Inter,sans-serif}
 .code-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:#202020;border-bottom:1px solid #303030;min-height:42px}
+.code-toolbar-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.editor-modal{display:none;position:fixed;inset:0;background:#101010;z-index:80;flex-direction:column}
+.editor-modal.open{display:flex}
+.editor-head{height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-bottom:1px solid #333;flex-shrink:0}
+.editor-title{font-size:14px;font-weight:600}
+.editor-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.editor-tools button{padding:7px 11px;border:1px solid #3a3a3a;border-radius:9px;background:#242424;font-size:12px}
+.editor-tools button.primary{background:#eee;color:#111;border-color:#eee}
+.editor-body{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;min-height:0;flex:1}
+.editor-pane{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid #333;border-radius:12px;overflow:hidden;background:#171717}
+.editor-pane-head{padding:10px 12px;border-bottom:1px solid #303030;color:#aaa;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+#codeEditor{flex:1;width:100%;min-height:0;resize:none;border:0;outline:0;background:#151515;color:#e7e7e7;padding:15px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
+#codePreview{flex:1;width:100%;height:100%;border:0;background:white}
+@media(max-width:760px){.editor-body{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.editor-head{height:auto;min-height:54px;padding:9px 12px;align-items:flex-start}.editor-tools button{padding:7px 8px}}
 .code-language{font:600 11px Inter,sans-serif;letter-spacing:.08em;color:#c8c8c8;text-transform:uppercase}
 .code-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .code-action{padding:5px 8px;border:1px solid #3a3a3a;border-radius:7px;color:#c9c9c9;font:500 11px Inter,sans-serif;background:#252525}
@@ -277,6 +291,21 @@ textarea::placeholder{color:#7d7d7d}
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="card" id="card"></div></div>
 <input type="file" id="imp" accept="application/json" hidden onchange="importChats(event)">
 <div class="toast" id="toast"></div>
+<div class="editor-modal" id="editorModal">
+  <header class="editor-head">
+    <div class="editor-title">Mini Code Studio</div>
+    <div class="editor-tools">
+      <button onclick="runCode()">Run</button>
+      <button onclick="copyCode()">Copy</button>
+      <button onclick="downloadCode()">Download</button>
+      <button class="primary" onclick="closeCodeEditor()">Close</button>
+    </div>
+  </header>
+  <div class="editor-body">
+    <section class="editor-pane"><div class="editor-pane-head">HTML / CSS / JavaScript</div><textarea id="codeEditor" spellcheck="false" aria-label="Code editor"></textarea></section>
+    <section class="editor-pane"><div class="editor-pane-head">Live preview</div><iframe id="codePreview" title="Code preview" sandbox="allow-scripts allow-forms allow-modals"></iframe></section>
+  </div>
+</div>
 <div class="voice" id="voice">
   <div class="orb" id="orb" data-state="listen" onclick="skipSpeech()"></div>
   <div class="v-status" id="vStatus">Listening…</div>
@@ -289,7 +318,7 @@ textarea::placeholder{color:#7d7d7d}
 const API = "https://mini-ai.finnthefishnz.workers.dev/";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const MODELS = [["auto","Auto"],["fast","Fast"]];
+const MODELS = [["auto","Auto"],["fast","Fast"],["coding","Coding"]];
 
 const ICONS = {
   panelL:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',
@@ -625,7 +654,7 @@ function highlightCode(source, lang) {
 function makeCodeBlock(language, source) {
   const lang = codeLanguage(language, source);
   return '<section class="code-card"><div class="code-toolbar"><span class="code-language">' +
-    esc(lang) + '</span></div><pre><code>' + highlightCode(source, lang) +
+    esc(lang) + '</span><div class="code-toolbar-actions"><button class="code-action" onclick="openCodeEditorFromButton(this)">Open in editor</button><button class="code-action" onclick="previewCodeFromButton(this)">Preview</button></div></div><pre><code>' + highlightCode(source, lang) +
     '</code></pre></section>';
 }
 function fmt(t, plain) {
@@ -749,7 +778,7 @@ async function sendMessage() {
 function sendOrVoice() { if ($("input").value.trim() || imageData) sendMessage(); else startVoice(); }
 
 
-function systemPrompt(chat) {
+function systemPrompt(chat, model = selectedModel) {
   const p = [
     "You are Mini, a friendly, helpful conversational AI chatbox assistant.",
     "Your purpose is to have natural conversations, answer questions, explain things, help users think through ideas, and assist with everyday tasks.",
@@ -763,8 +792,11 @@ function systemPrompt(chat) {
     "Be an all-purpose AI chat assistant first. Do not describe yourself as an HTML, CSS or JavaScript coder."
   ];
 
-  if (selectedModel === "fast") {
+  if (model === "fast") {
     p.push("FAST MODE: Prioritise speed. Give the direct answer first, use concise wording, avoid unnecessary reasoning or long introductions, and keep simple answers short. Still be accurate and helpful.");
+  }
+  if (model === "coding") {
+    p.push("CODING MODE: You are Mini's specialist software developer. Write complete, correct, runnable code. For web projects, provide a complete HTML document with CSS and JavaScript included unless the user asks for separate files. Never omit important sections, use fake placeholder code, or cut off code. Follow the user's exact requirements. Explain briefly after the code when useful. If fixing code, preserve existing features and return the complete updated code when asked.");
   }
   if (settings.instructions) p.push("User instructions: " + settings.instructions);
   const b = bots.find(x => x.id === chat.botId);
@@ -792,6 +824,52 @@ function makeChatTitle(message) {
   const title = words.join(" ");
   return title.charAt(0).toUpperCase() + title.slice(1);
 }
+function isCodingRequest(message) {
+  return /\b(write|make|build|create|code|coding|program|programming|debug|fix|edit|update)\b/i.test(message) &&
+    /\b(html|css|javascript|js|website|webpage|web app|app|script|python|code|coding|bug|error|function|component|game)\b/i.test(message);
+}
+let activeCodeLanguage = "html";
+function openCodeEditor(code = "", language = "html") {
+  activeCodeLanguage = (language || "html").toLowerCase();
+  $("codeEditor").value = code;
+  $("editorModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  runCode();
+}
+function closeCodeEditor() {
+  $("editorModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+function codeFromButton(button) {
+  const card = button.closest(".code-card");
+  return card ? card.querySelector("pre code").textContent : "";
+}
+function openCodeEditorFromButton(button) {
+  const card = button.closest(".code-card");
+  openCodeEditor(codeFromButton(button), card?.querySelector(".code-language")?.textContent || "html");
+}
+function previewCodeFromButton(button) {
+  openCodeEditorFromButton(button);
+}
+function runCode() {
+  const code = $("codeEditor").value;
+  const lang = activeCodeLanguage;
+  const html = /html|htm|xml/i.test(lang) ? code :
+    /css/i.test(lang) ? "<!doctype html><html><head><style>" + code + "</style></head><body><h2>CSS preview</h2><p>Your CSS is running in this preview.</p></body></html>" :
+    /javascript|js/i.test(lang) ? "<!doctype html><html><body><pre id='out'></pre><script>try{const old=console.log;console.log=(...a)=>document.getElementById('out').textContent+=a.join(' ')+'\\n';\\n" + code.replace(/<\/script/gi, "<\\/script") + "\\n}catch(e){document.getElementById('out').textContent=e.stack}</script></body></html>" :
+    "<!doctype html><html><body style='font:14px sans-serif;padding:20px'><h3>Preview supports HTML, CSS and JavaScript</h3><p>Open an HTML file or paste HTML to run it here.</p></body></html>";
+  $("codePreview").srcdoc = html;
+}
+async function copyCode() {
+  try { await navigator.clipboard.writeText($("codeEditor").value); toast("Code copied"); }
+  catch (e) { $("codeEditor").select(); document.execCommand("copy"); toast("Code copied"); }
+}
+function downloadCode() {
+  const ext = /css/i.test(activeCodeLanguage) ? "css" : /javascript|js/i.test(activeCodeLanguage) ? "js" : /python|py/i.test(activeCodeLanguage) ? "py" : "html";
+  const blob = new Blob([$("codeEditor").value], {type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob); const a = document.createElement("a");
+  a.href = url; a.download = "mini-code." + ext; a.click(); URL.revokeObjectURL(url);
+}
 async function ask(message) {
   if (busy) return "";
   if (!currentId) {
@@ -803,6 +881,7 @@ async function ask(message) {
     chats.push(c);
   }
   const chat = currentChat();
+  const requestModel = selectedModel === "coding" || isCodingRequest(message) ? "coding" : selectedModel;
   const hasImg = !!imageData, label = MODELS.find(m => m[0] === selectedModel)[1];
   chat.messages.push({ role: "user", content: message || "What is in this image?", image: imageData });
   removeImage(); renderChat(); renderHistory();
@@ -817,16 +896,16 @@ async function ask(message) {
   try {
     // Fast mode sends only the latest 12 messages to reduce input processing time.
     // The full conversation stays saved locally in Mini.
-    const recentMessages = selectedModel === "fast" ? chat.messages.slice(-12) : chat.messages;
-    const messages = [{ role: "system", content: systemPrompt(chat) }].concat(recentMessages.map(m =>
+    const recentMessages = requestModel === "fast" ? chat.messages.slice(-12) : chat.messages;
+    const messages = [{ role: "system", content: systemPrompt(chat, requestModel) }].concat(recentMessages.map(m =>
       m.role === "user" && m.image
         ? { role: "user", content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: m.image } }] }
         : { role: m.role, content: m.content }));
-    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, model: selectedModel, webSearch }) });
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, model: requestModel, webSearch }) });
     const data = await res.json(); ms = stop();
     if (!res.ok || data.error) throw new Error(data.error || "Request failed.");
     reply = data.reply;
-    chat.messages.push({ role: "assistant", content: reply, model: data.model || selectedModel, ms });
+    chat.messages.push({ role: "assistant", content: reply, model: data.model || requestModel, ms });
   } catch (err) {
     ms = stop();
     console.error("Mini API error:", err);
