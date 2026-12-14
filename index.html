@@ -337,7 +337,7 @@ window.addEventListener("appinstalled", () => {
   if (button) button.hidden = true;
   if (typeof toast === "function") toast("Mini installed successfully!");
 });
-async async function installMini() {
+async function installMini() {
   if (!miniInstallPrompt) {
     toast("To install Mini, open Chrome's menu and choose Install Mini or Create shortcut.");
     return;
