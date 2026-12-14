@@ -763,6 +763,9 @@ function systemPrompt(chat) {
     "Be an all-purpose AI chat assistant first. Do not describe yourself as an HTML, CSS or JavaScript coder."
   ];
 
+  if (selectedModel === "fast") {
+    p.push("FAST MODE: Prioritise speed. Give the direct answer first, use concise wording, avoid unnecessary reasoning or long introductions, and keep simple answers short. Still be accurate and helpful.");
+  }
   if (settings.instructions) p.push("User instructions: " + settings.instructions);
   const b = bots.find(x => x.id === chat.botId);
   if (b) p.push(b.prompt);
@@ -812,7 +815,10 @@ async function ask(message) {
   const stop = startThinking(steps);
   let reply = "", ms = 0;
   try {
-    const messages = [{ role: "system", content: systemPrompt(chat) }].concat(chat.messages.map(m =>
+    // Fast mode sends only the latest 12 messages to reduce input processing time.
+    // The full conversation stays saved locally in Mini.
+    const recentMessages = selectedModel === "fast" ? chat.messages.slice(-12) : chat.messages;
+    const messages = [{ role: "system", content: systemPrompt(chat) }].concat(recentMessages.map(m =>
       m.role === "user" && m.image
         ? { role: "user", content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: m.image } }] }
         : { role: m.role, content: m.content }));
