@@ -663,9 +663,8 @@ function highlightHtml(source) {
     if (!/^<\\/?[a-z]/i.test(part)) return esc(part);
     const m = part.match(/^(<\\/?)([a-z][\\w:-]*)([\\s\\S]*?)(\\/?>)$/i);
     if (!m) return esc(part);
-    let attrs = esc(m[3]).replace(/([\\w:-]+)(\\s*=\\s*)(&quot;.*?&quot;|&#39;.*?&#39;|[^\\s>]+)/g,
+    const attrs = esc(m[3]).replace(/([\\w:-]+)(\\s*=\\s*)(&quot;.*?&quot;|&#39;.*?&#39;|[^\\s>]+)/g,
       '<span class="tok-attr">$1</span>$2<span class="tok-string">$3</span>');
-    attrs = attrs.replace(/([\\w:-]+)(?=\\s|$)/g, (v) => '<span class="tok-attr">' + v + '</span>');
     return '<span class="tok-bracket">' + esc(m[1]) + '</span><span class="tok-tag">' + esc(m[2]) + '</span>' + attrs + '<span class="tok-bracket">' + esc(m[4]) + '</span>';
   }).join("");
 }
