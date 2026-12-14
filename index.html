@@ -413,9 +413,21 @@ if (!Array.isArray(chats)) chats = [];
 if (!Array.isArray(projects)) projects = [];
 if (!Array.isArray(bots)) bots = [];
 
+/* Remove damaged entries so one broken saved item cannot stop startup. */
+chats = chats.filter(ch => ch && typeof ch === "object" && !Array.isArray(ch));
+projects = projects.filter(project => project && typeof project === "object" && !Array.isArray(project));
+bots = bots.filter(bot => bot && typeof bot === "object" && !Array.isArray(bot));
+
+chats.forEach(ch => {
+  if (!Array.isArray(ch.messages)) ch.messages = [];
+  ch.messages = ch.messages.filter(message => message && typeof message === "object");
+});
+
 if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
   settings = {name: "Finn", instructions: ""};
 }
+if (typeof settings.name !== "string") settings.name = "Finn";
+if (typeof settings.instructions !== "string") settings.instructions = "";
 let currentId = null, currentProject = null, currentBot = null;
 let selectedModel = "fast", webSearch = false, imageData = null, busy = false, incognito = false, wasEmpty = false;
 
