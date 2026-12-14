@@ -708,7 +708,7 @@ function renderChat() {
     bubble.appendChild(text); wrap.appendChild(bubble);
     if (m.role === "assistant" && (m.model || m.ms)) {
       const meta = document.createElement("div"); meta.className = "meta";
-      meta.textContent = [m.ms ? "Thought for " + fmtSecs(m.ms / 1000) : "", m.model].filter(Boolean).join(" · ");
+     meta.textContent = m.ms ? "Thought for " + fmtSecs(m.ms / 1000) : "";
       wrap.appendChild(meta);
     }
     chat.appendChild(wrap);
