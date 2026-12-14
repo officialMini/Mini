@@ -80,125 +80,27 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .bubble img{max-width:250px;max-height:220px;border-radius:12px;display:block;margin-bottom:8px}
 .meta{font-size:12px;color:var(--muted)}
 
-/* thinking */
-
-/* MINI — original loading animation */
-.think {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  padding: 8px 0;
-  animation: miniAppear .4s ease both;
-}
-
-@keyframes miniAppear {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.think-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.mini-loader {
-  width: 27px;
-  height: 27px;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.mini-core {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  left: 10px;
-  top: 10px;
-  border-radius: 50%;
-  background: #e5c49b;
-  box-shadow: 0 0 12px #e5c49b99;
-  animation: corePulse 1.5s ease-in-out infinite;
-}
-
-.mini-orbit {
-  position: absolute;
-  inset: 1px;
-  border: 1px solid #77777744;
-  border-radius: 50%;
-  animation: miniOrbit 3s linear infinite;
-}
-
-.mini-dot {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #e5c49b;
-  top: -2px;
-  left: 9px;
-  box-shadow: 0 0 9px #e5c49b99;
-}
-
-.mini-orbit.two {
-  inset: 5px;
-  animation: miniOrbit 2s linear infinite reverse;
-  transform: rotate(60deg);
-}
-
-.mini-orbit.two .mini-dot {
-  background: #a8c6d8;
-  box-shadow: 0 0 9px #a8c6d899;
-}
-
-@keyframes miniOrbit {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes corePulse {
-  50% { transform: scale(1.5); opacity: .65; }
-}
-
-.mini-status {
-  color: #c9c9c9;
-  font-size: 13.5px;
-  letter-spacing: .1px;
-  animation: statusFade .5s ease;
-}
-
-@keyframes statusFade {
-  from { opacity: .3; }
-  to { opacity: 1; }
-}
-
-.mini-time {
-  color: #686868;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.think-done {
-  margin-left: 39px;
-  color: #777;
-  font-size: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.think-done div {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.think-done svg {
-  width: 12px;
-  height: 12px;
-  color: #8bb9a0;
-}
-
-
+/* Mini animated thinking indicator */
+.think{display:flex;flex-direction:column;gap:12px;padding:8px 0;animation:miniAppear .4s ease both}
+@keyframes miniAppear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.think-head{display:flex;align-items:center;gap:12px;min-height:34px}
+.mini-loader{width:30px;height:30px;position:relative;flex-shrink:0;display:grid;place-items:center}
+.mini-core{width:8px;height:8px;border-radius:50%;background:#e7c69f;box-shadow:0 0 13px #e7c69f;animation:miniBreathe 1.2s ease-in-out infinite}
+.mini-ring{position:absolute;inset:2px;border:1px solid #e7c69f66;border-radius:9px;animation:miniTumble 2.2s cubic-bezier(.65,0,.35,1) infinite}
+.mini-ring.r2{inset:5px;border-color:#a8c6d888;border-radius:50%;animation:miniTumbleBack 1.7s ease-in-out infinite}
+.mini-ring.r3{inset:0;border:1px dashed #ffffff35;border-radius:50%;animation:miniSpin 5s linear infinite}
+.mini-satellite{position:absolute;width:5px;height:5px;right:0;top:3px;border-radius:50%;background:#a8c6d8;box-shadow:0 0 8px #a8c6d8;animation:miniSatellite 2.2s ease-in-out infinite}
+@keyframes miniBreathe{50%{transform:scale(1.65);opacity:.65}}
+@keyframes miniTumble{0%,100%{transform:rotate(0) scaleX(1)}50%{transform:rotate(180deg) scaleX(.65)}}
+@keyframes miniTumbleBack{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-180deg) scaleY(.6)}}
+@keyframes miniSpin{to{transform:rotate(360deg)}}
+@keyframes miniSatellite{0%,100%{transform:translate(0,0)}50%{transform:translate(-17px,17px)}}
+.mini-status{color:#c9c9c9;font-size:13.5px;letter-spacing:.1px;animation:miniStatus .45s ease}
+@keyframes miniStatus{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.mini-time{color:#777;font-size:12px;font-variant-numeric:tabular-nums}
+.think-done{margin-left:42px;color:#777;font-size:12px;display:flex;flex-direction:column;gap:6px}
+.think-done div{display:flex;align-items:center;gap:7px}
+.think-done svg{width:12px;height:12px;color:#8bb9a0}
 /* dock */
 .dock{padding:8px 20px 18px;display:flex;flex-direction:column;align-items:center}
 .main.empty .stage{display:none}
@@ -379,7 +281,7 @@ textarea::placeholder{color:#7d7d7d}
 const API = "https://mini-ai.finnthefishnz.workers.dev/";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const MODELS = [["auto","Auto"],["fast","Fast"],["smart","Smart"],["coding","Coding"],["vision","Vision"]];
+const MODELS = [["auto","Auto"],["fast","Fast"],["coding","Coding"]];
 
 const ICONS = {
   panelL:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',
@@ -509,11 +411,13 @@ function newChat() {
   renderChat(); renderHistory(); closeMobileSidebar(); $("input").focus();
 }
 function openChat(id) { currentId = id; renderChat(); renderHistory(); closeMobileSidebar(); }
-async function deleteChat(id) {
-  if (!await confirmBox("Delete this chat?", "This can't be undone.")) return;
-  chats = chats.filter(c => c.id !== id); save();
+function deleteChat(id) {
+  chats = chats.filter(c => c.id !== id);
+  save();
   if (id === currentId) currentId = null;
-  renderChat(); renderHistory(); toast("Chat deleted");
+  renderChat();
+  renderHistory();
+  toast("Chat deleted");
 }
 async function deleteAll() {
   if (!await confirmBox("Delete all chats?", "Every saved chat will be removed from this browser.", "Delete all")) return;
@@ -719,18 +623,34 @@ function scrollBottom() { const s = $("stage"); s.scrollTop = s.scrollHeight; }
 
 /* ---------- thinking indicator ---------- */
 function startThinking(steps) {
-  const t0 = performance.now(); let done = null;
-  const el = document.createElement("div"); el.id = "typing"; el.className = "think";
-  el.innerHTML = `<div class="think-head"><span class="spark">${icon("spark")}</span><span class="shimmer" id="tLabel"></span><span class="tt" id="tTime"></span></div><div class="think-done" id="tDone"></div>`;
-  $("chat").appendChild(el); scrollBottom();
+  const t0 = performance.now();
+  let elapsed = null, stepIndex = 0;
+  const el = document.createElement("div");
+  el.id = "typing";
+  el.className = "think";
+  el.innerHTML = '<div class="think-head"><span class="mini-loader"><span class="mini-ring"></span><span class="mini-ring r2"></span><span class="mini-ring r3"></span><span class="mini-satellite"></span><span class="mini-core"></span></span><span class="mini-status" id="tLabel"></span><span class="mini-time" id="tTime"></span></div><div class="think-done" id="tDone"></div>';
+  $("chat").appendChild(el);
+  scrollBottom();
   const tick = () => {
     if (!$("tLabel")) return;
-    const s = (performance.now() - t0) / 1000, i = Math.min(steps.length - 1, Math.floor(s / 1.8));
-    $("tLabel").textContent = steps[i] + "…"; $("tTime").textContent = fmtSecs(s);
-    $("tDone").innerHTML = steps.slice(0, i).map(x => `<div>${icon("check")}${esc(x)}</div>`).join("");
+    const seconds = (performance.now() - t0) / 1000;
+    const nextIndex = Math.min(steps.length - 1, Math.floor(seconds / 2.8));
+    if (nextIndex !== stepIndex || !$("tLabel").textContent) {
+      stepIndex = nextIndex;
+      $("tLabel").textContent = steps[stepIndex] + "…";
+      $("tLabel").style.animation = "none";
+      void $("tLabel").offsetWidth;
+      $("tLabel").style.animation = "";
+    }
+    $("tTime").textContent = fmtSecs(seconds);
+    $("tDone").innerHTML = steps.slice(0, stepIndex).map(x => '<div>' + icon("check") + esc(x) + '</div>').join("");
   };
-  tick(); const iv = setInterval(tick, 200);
-  return () => { if (done === null) { clearInterval(iv); done = performance.now() - t0; el.remove(); } return done; };
+  tick();
+  const interval = setInterval(tick, 180);
+  return () => {
+    if (elapsed === null) { clearInterval(interval); elapsed = performance.now() - t0; el.remove(); }
+    return elapsed;
+  };
 }
 
 /* ---------- composer ---------- */
@@ -788,11 +708,44 @@ function systemPrompt(chat) {
   return p.join("\n\n");
 }
 
+function makeChatTitle(message) {
+  const raw = String(message || "").trim();
+  const t = raw.toLowerCase().replace(/\s+/g, " ");
+  if (/^(hi|hey|hello|hiya|yo|howdy|good morning|good afternoon|good evening)[!.?, ]*$/.test(t) || /^(hi|hey|hello)[, ]+how are you/.test(t)) return "Friendly greeting";
+  if (/\bhow are you\b/.test(t) && t.length < 90) return "Friendly conversation";
+  if (/\b(build|make|create)\b/.test(t) && /\b(website|web site|site|web app)\b/.test(t)) return "Website project";
+  if (/\b(build|make|create)\b/.test(t) && /\b(game|gaming)\b/.test(t)) return "Game development";
+  if (/\b(build|make|create)\b/.test(t) && /\b(app|application)\b/.test(t)) return "App development";
+  if (/\b(html|css|javascript|python|coding|code|programming)\b/.test(t)) return "Coding help";
+  const meaning = raw.match(/what does [“"]?(.+?)[”"]? mean[?!.]*$/i) || raw.match(/what is ([^?!.]{1,50})[?!.]*$/i);
+  if (meaning) return ("Meaning of " + meaning[1].replace(/[“”"]/g, "").trim()).slice(0, 42);
+  if (/\b(explain|teach me|how do i|how to)\b/.test(t)) return "Learning: " + raw.replace(/[?!].*$/, "").slice(0, 30);
+  if (/\b(plan|schedule|organise|organize)\b/.test(t)) return "Planning session";
+  if (/\b(write|draft)\b/.test(t) && /\b(email|message|letter)\b/.test(t)) return "Writing a message";
+  const cleaned = raw.replace(/https?:\/\/\S+/g, "").replace(/[\r\n]+/g, " ").replace(/[!?.,;:]+/g, "").trim();
+  const words = cleaned.split(/\s+/).filter(Boolean).slice(0, 5);
+  if (!words.length) return "New conversation";
+  const title = words.join(" ");
+  return title.charAt(0).toUpperCase() + title.slice(1);
+}
+function isBuildRequest(message) {
+  return /\b(build|make|create|develop|code|program)\b/i.test(message) &&
+    /\b(website|web site|web app|app|game|browser|page|html|css|javascript|python|script|software|tool|bot|component|widget)\b/i.test(message);
+}
+
 async function ask(message) {
   if (busy) return "";
+  if (message && isBuildRequest(message) && selectedModel !== "coding") {
+    const switchToCoding = await confirmBox(
+      "Switch to Coding?",
+      "This looks like a building or coding task. Coding is better suited to making websites, apps, games and code.",
+      "Switch model"
+    );
+    if (switchToCoding) syncModel("coding");
+  }
   if (!currentId) {
     currentId = String(Date.now());
-    const c = { id: currentId, title: message.slice(0, 45) || "Image conversation", messages: [] };
+    const c = { id: currentId, title: makeChatTitle(message), titleAuto: true, messages: [] };
     if (currentProject) c.projectId = currentProject;
     if (currentBot) c.botId = currentBot;
     if (incognito) c.temp = true;
@@ -882,6 +835,17 @@ function toggleSidebar() {
 
 /* ---------- init ---------- */
 hydrate();
+let migratedTitles = false;
+chats.forEach(ch => {
+  if (ch.temp || ch.titleAuto || !Array.isArray(ch.messages)) return;
+  const firstUser = ch.messages.find(m => m.role === "user");
+  if (firstUser && firstUser.content && ch.title && String(firstUser.content).slice(0, 45) === String(ch.title)) {
+    ch.title = makeChatTitle(firstUser.content);
+    ch.titleAuto = true;
+    migratedTitles = true;
+  }
+});
+if (migratedTitles) save();
 $("userName").textContent = settings.name;
 syncModel("fast"); renderBots(); renderProjects(); renderHistory(); renderChat(); updateCtx();
 </script>
