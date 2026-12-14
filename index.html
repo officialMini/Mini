@@ -856,7 +856,7 @@ function runCode() {
   const lang = activeCodeLanguage;
   const html = /html|htm|xml/i.test(lang) ? code :
     /css/i.test(lang) ? "<!doctype html><html><head><style>" + code + "</style></head><body><h2>CSS preview</h2><p>Your CSS is running in this preview.</p></body></html>" :
-    /javascript|js/i.test(lang) ? "<!doctype html><html><body><pre id='out'></pre><script>try{const old=console.log;console.log=(...a)=>document.getElementById('out').textContent+=a.join(' ')+'\\n';\\n" + code.replace(/<\/script/gi, "<\\/script") + "\\n}catch(e){document.getElementById('out').textContent=e.stack}</script></body></html>" :
+    /javascript|js/i.test(lang) ? "<!doctype html><html><body><pre id='out'></pre><script>try{" + code.replace(/<\\/script/gi, "<\\\\/script") + "}catch(e){document.getElementById('out').textContent=e.stack}</script></body></html>" :
     "<!doctype html><html><body style='font:14px sans-serif;padding:20px'><h3>Preview supports HTML, CSS and JavaScript</h3><p>Open an HTML file or paste HTML to run it here.</p></body></html>";
   $("codePreview").srcdoc = html;
 }
