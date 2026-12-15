@@ -1170,18 +1170,31 @@ async function ask(message) {
       await typeOut(live, reply);
     }
   } catch (err) {
-    ms = stop();
-    console.error("Mini API error:", err);
-    if (live) { live.content += "\n\n(Connection interrupted.)"; reply = live.content; }
-    else {
-      reply = "I couldn't complete that response. Please try again in a moment.";
-      chat.messages.push({ role: "assistant", content: reply, err: true, ms });
-    }
-  } finally {
-    stop(); busy = false; $("send").disabled = false; save(); renderChat();
+  ms = stop();
+  console.error("Mini API error:", err);
+
+  if (live) {
+    live.content += "\n\n(Connection interrupted.)";
+    reply = live.content;
+  } else {
+    reply = "MINI ERROR: " + (err.message || String(err));
+
+    chat.messages.push({
+      role: "assistant",
+      content: reply,
+      err: true,
+      ms
+    });
   }
-  return reply;
+} finally {
+  stop();
+  busy = false;
+  $("send").disabled = false;
+  save();
+  renderChat();
 }
+
+return reply;
 
 /* ---------- hands-free voice ---------- */
 const voice = { on: false, rec: null };
