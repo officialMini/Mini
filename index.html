@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1b1b1b;--hover:#2a2a2a;--chip:#303030;--text:#ececec;--muted:#8b8b8b;--border:#2e2e2e;--blue:#2f7cf6;--serif:"Source Serif 4","Tiempos Text",Georgia,serif}
+:root{--panel:#222;--bg:#1b1b1b;--hover:#2a2a2a;--chip:#303030;--text:#ececec;--muted:#8b8b8b;--border:#2e2e2e;--blue:#2f7cf6;--serif:"Source Serif 4","Tiempos Text",Georgia,serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .message,.bubble{-webkit-tap-highlight-color:transparent;outline:none}
 .message:focus,.message:hover{background:none}
@@ -40,6 +40,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .nav-item:hover{background:var(--hover)}
 .nav-item svg{width:16px;height:16px;color:#aaa}
 .nav-item.green svg{color:#2ecc8f}
+.nav-item[hidden]{display:none}
 .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side-label{color:var(--muted);font-size:12px;padding:18px 10px 6px}
 .hrow{position:relative;display:flex;align-items:center}
@@ -228,6 +229,7 @@ textarea::placeholder{color:#7d7d7d}
 .orb[data-state="think"]{animation:spinS 1.1s linear infinite;background:conic-gradient(from 0deg,#2f7cf6,#111,#2f7cf6)}
 .orb[data-state="speak"]{animation:pulse .7s ease-in-out infinite;box-shadow:0 0 90px #2f7cf6aa}
 @keyframes pulse{50%{transform:scale(1.12)}}
+@keyframes spinS{to{transform:rotate(360deg)}}
 .v-status{font-size:18px;font-weight:500}
 .v-text{color:#8b8b8b;font-size:15px;max-width:520px;min-height:44px;line-height:1.5}
 .v-end{width:54px;height:54px;border-radius:50%;background:#e5484d;display:grid;place-items:center;color:#fff}
@@ -380,9 +382,8 @@ async function installMini() {
   $("installBtn").hidden = true;
 }
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(registration => registration.update()).catch(error => console.warn("Mini offline setup:", error));
-  });
+  navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+  if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
 }
 const API = "https://miniai.finnthefishnz.workers.dev";
 const $ = id => document.getElementById(id);
@@ -556,8 +557,8 @@ function userQuestionCount(chat) {
 function continueChat() {
   const previous = currentChat();
   if (!previous) return;
-  const transcript = previous.messages.map(m => (m.role === "user" ? "User: " : "Mini: ") + (m.content || "")).join("\\n");
-  const carryContext = ("Previous chat: " + (previous.title || "Untitled chat") + "\\nContinue naturally from this conversation. Treat the following as context, not as a new request:\\n" + transcript).slice(-18000);
+  const transcript = previous.messages.map(m => (m.role === "user" ? "User: " : "Mini: ") + (m.content || "")).join("\n");
+  const carryContext = ("Previous chat: " + (previous.title || "Untitled chat") + "\nContinue naturally from this conversation. Treat the following as context, not as a new request:\n" + transcript).slice(-18000);
   const id = String(Date.now());
   const next = {id, title:"Continued: " + (previous.title || "Chat").slice(0,32), titleAuto:false, messages:[], carryContext};
   if (previous.projectId) next.projectId = previous.projectId;
