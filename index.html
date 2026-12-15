@@ -123,23 +123,24 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .bubble img{max-width:250px;max-height:220px;border-radius:12px;display:block;margin-bottom:8px}
 .meta{font-size:12px;color:var(--muted)}
 
-/* Mini animated thinking indicator */
-.think{display:flex;flex-direction:column;gap:10px;padding:9px 0;animation:miniAppear .35s ease both}
+/* Working activity log */
+.think{display:flex;flex-direction:column;gap:16px;padding:8px 0;animation:miniAppear .35s ease both}
 @keyframes miniAppear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.think-head{display:flex;align-items:center;gap:12px;min-height:34px}
-.mini-loader{width:34px;height:28px;display:flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0}
-.mini-bar{width:5px;height:9px;border-radius:5px;background:#d9b994;box-shadow:0 0 9px #d9b99455;animation:miniWave .9s ease-in-out infinite}
-.mini-bar:nth-child(2){animation-delay:.12s;background:#c5c5d9}
-.mini-bar:nth-child(3){animation-delay:.24s}
-.mini-bar:nth-child(4){animation-delay:.36s;background:#c5c5d9}
-.mini-bar:nth-child(5){animation-delay:.48s}
-@keyframes miniWave{0%,100%{height:7px;opacity:.5;transform:scaleY(.75)}50%{height:24px;opacity:1;transform:scaleY(1)}}
-.mini-status{color:#c9c9c9;font-size:13.5px;letter-spacing:.1px;animation:miniStatus .4s ease}
-@keyframes miniStatus{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-.mini-time{color:#777;font-size:12px;font-variant-numeric:tabular-nums}
-.think-done{margin-left:46px;color:#777;font-size:12px;display:flex;flex-direction:column;gap:6px}
-.think-done div{display:flex;align-items:center;gap:7px}
-.think-done svg{width:12px;height:12px;color:#8bb9a0}
+.work-head{color:#b5b5b5;font-size:13.5px;font-variant-numeric:tabular-nums}
+.work-list{display:flex;flex-direction:column;gap:14px}
+.work-row{display:flex;align-items:center;gap:12px;font-size:13.5px;color:#9a9a9a;animation:miniAppear .3s ease both}
+.work-row svg{width:16px;height:16px;color:#7d7d7d}
+.work-row.active svg{color:#cfcfcf;animation:workSpin 1.6s linear infinite}
+.work-row.active .work-label{background:linear-gradient(90deg,#8a8a8a 0%,#fff 50%,#8a8a8a 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:workShimmer 1.6s linear infinite}
+@keyframes workSpin{to{transform:rotate(360deg)}}
+@keyframes workShimmer{to{background-position:-200% 0}}
+.work-done{margin-top:2px}
+.work-done summary{list-style:none;cursor:pointer;color:var(--muted);font-size:12.5px;display:inline-flex;align-items:center;gap:6px;padding:2px 0}
+.work-done summary::-webkit-details-marker{display:none}
+.work-done summary::after{content:"›";transition:transform .2s;display:inline-block}
+.work-done[open] summary::after{transform:rotate(90deg)}
+.work-done .work-list{margin:12px 0 4px;gap:12px}
+
 /* dock */
 .dock{padding:8px 20px 18px;display:flex;flex-direction:column;align-items:center}
 .main.empty .stage{display:none}
@@ -409,7 +410,8 @@ const ICONS = {
   code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z"/>',
   list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
-  spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5"/>'
+  spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5"/>',
+  file:'<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5z"/><path d="M14 3.5V8h4"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 function hydrate(root = document) { root.querySelectorAll("[data-i]").forEach(e => e.innerHTML = icon(e.dataset.i)); }
@@ -805,10 +807,19 @@ function renderChat() {
     if (m.role === "assistant") { text.innerHTML = fmt(m.content, m.err); } else text.textContent = m.content;
     bubble.appendChild(text); wrap.appendChild(bubble);
     if (m.role === "assistant" && Number.isFinite(Number(m.ms)) && Number(m.ms) > 0) {
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      meta.textContent = "Thought for " + fmtSecs(Number(m.ms) / 1000);
-      wrap.appendChild(meta);
+      const secs = Math.max(1, Math.round(Number(m.ms) / 1000));
+      if (Array.isArray(m.steps) && m.steps.length) {
+        const d = document.createElement("details");
+        d.className = "work-done";
+        d.innerHTML = '<summary>Worked for ' + secs + 's</summary><div class="work-list">' +
+          m.steps.map(s => '<div class="work-row"><span class="ic">' + icon(ICONS[s.ic] ? s.ic : "check") + '</span><span class="work-label">' + esc(s.t) + '</span></div>').join("") + '</div>';
+        wrap.appendChild(d);
+      } else {
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = "Worked for " + fmtSecs(Number(m.ms) / 1000);
+        wrap.appendChild(meta);
+      }
     }
     chat.appendChild(wrap);
   });
@@ -822,32 +833,41 @@ function renderChat() {
 }
 function scrollBottom() { const s = $("stage"); s.scrollTop = s.scrollHeight; }
 
-/* ---------- thinking indicator ---------- */
+/* ---------- working activity log ---------- */
+function workRowHTML(s, active) {
+  return '<span class="ic">' + icon(active ? "dashed" : (ICONS[s.ic] ? s.ic : "check")) + '</span><span class="work-label">' + esc(s.t) + '</span>';
+}
 function startThinking(steps) {
   const t0 = performance.now();
-  let elapsed = null, stepIndex = 0;
+  let elapsed = null, shown = 0, activeIdx = -1;
+  const rows = [];
   const el = document.createElement("div");
-  el.id = "typing";
-  el.className = "think";
-  el.innerHTML = '<div class="think-head"><span class="mini-loader" aria-label="Mini is thinking"><span class="mini-bar"></span><span class="mini-bar"></span><span class="mini-bar"></span><span class="mini-bar"></span><span class="mini-bar"></span></span><span class="mini-status" id="tLabel"></span><span class="mini-time" id="tTime"></span></div><div class="think-done" id="tDone"></div>';
+  el.id = "typing"; el.className = "think";
+  el.innerHTML = '<div class="work-head" id="tHead"></div><div class="work-list" id="tList"></div>';
   $("chat").appendChild(el);
   scrollBottom();
   const tick = () => {
-    if (!$("tLabel")) return;
+    const head = $("tHead"); if (!head) return;
     const seconds = (performance.now() - t0) / 1000;
-    const nextIndex = Math.min(steps.length - 1, Math.floor(seconds / 2.8));
-    if (nextIndex !== stepIndex || !$("tLabel").textContent) {
-      stepIndex = nextIndex;
-      $("tLabel").textContent = steps[stepIndex] + "…";
-      $("tLabel").style.animation = "none";
-      void $("tLabel").offsetWidth;
-      $("tLabel").style.animation = "";
+    const idx = Math.min(steps.length - 1, Math.floor(seconds / 2.2));
+    head.textContent = "Working for " + Math.max(1, Math.floor(seconds)) + "s";
+    while (shown <= idx) {
+      const r = document.createElement("div");
+      r.className = "work-row";
+      $("tList").appendChild(r); rows.push(r); shown++;
     }
-    $("tTime").textContent = fmtSecs(seconds);
-    $("tDone").innerHTML = steps.slice(0, stepIndex).map(x => '<div>' + icon("check") + esc(x) + '</div>').join("");
+    if (idx !== activeIdx) {
+      rows.forEach((r, i) => {
+        const active = i === idx;
+        r.className = "work-row" + (active ? " active" : "");
+        r.innerHTML = workRowHTML(steps[i], active);
+      });
+      activeIdx = idx;
+      scrollBottom();
+    }
   };
   tick();
-  const interval = setInterval(tick, 180);
+  const interval = setInterval(tick, 250);
   return () => {
     if (elapsed === null) { clearInterval(interval); elapsed = performance.now() - t0; el.remove(); }
     return elapsed;
@@ -1060,9 +1080,11 @@ async function ask(message) {
   chat.messages.push({ role: "user", content: message || "What is in this image?", image: imageData });
   removeImage(); renderChat(); renderHistory();
 
-  const steps = ["Reading your message"];
-  if (hasImg) steps.push("Looking at your image");
-  steps.push("Thinking it through", "Writing the answer");
+  const steps = [{ ic: "file", t: "Read your message" }];
+  if (hasImg) steps.push({ ic: "image", t: "Viewed 1 image" });
+  if (chat.messages.length > 2) steps.push({ ic: "list", t: "Read " + (chat.messages.length - 1) + " earlier messages" });
+  if (requestModel === "coding") steps.push({ ic: "code", t: "Planned the code" });
+  steps.push({ ic: "bulb", t: "Thinking it through" }, { ic: "edit", t: "Writing the answer" });
   busy = true; $("send").disabled = true;
   const stop = startThinking(steps);
   let reply = "", ms = 0;
@@ -1078,7 +1100,7 @@ async function ask(message) {
     const data = await res.json(); ms = stop();
     if (!res.ok || data.error) throw new Error(data.error || "Request failed.");
     reply = data.reply;
-    chat.messages.push({ role: "assistant", content: reply, model: data.model || requestModel, ms });
+    chat.messages.push({ role: "assistant", content: reply, model: data.model || requestModel, ms, steps });
   } catch (err) {
     ms = stop();
     console.error("Mini API error:", err);
