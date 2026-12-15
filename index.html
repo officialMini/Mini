@@ -250,6 +250,7 @@ textarea::placeholder{color:#7d7d7d}
     <div class="side-scroll">
       <div style="height:8px"></div>
       <button class="nav-item" onclick="openLibrary()"><span class="ic" data-i="library"></span>Library</button>
+      <button class="nav-item" id="installBtn" title="Install Mini as an app" onclick="installMini()" hidden><span class="ic" data-i="plus"></span>Install Mini</button>
       <div class="side-label">Bots</div>
       <div id="bots"></div>
       <button class="nav-item" onclick="newBot()"><span class="ic" data-i="plus"></span>Create a bot</button>
@@ -272,7 +273,6 @@ textarea::placeholder{color:#7d7d7d}
         <span class="ctx" id="ctx"></span>
       </div>
       <div class="top-right">
-        <button class="pill-btn" id="installBtn" title="Install Mini as an app" onclick="installMini()" hidden><span class="ic" data-i="plus"></span><span>Install</span></button>
         <button class="pill-btn priv" id="privBtn" title="Incognito: chats aren't saved" onclick="toggleIncognito()"><span class="ic" data-i="dashed"></span><span>Private</span></button>
         <button class="ghost" title="Chat options" onclick="openChatOptions()"><span class="ic" data-i="panelR"></span></button>
       </div>
@@ -291,7 +291,6 @@ textarea::placeholder{color:#7d7d7d}
             <textarea id="input" rows="1" placeholder="Ask, create images, or build anything..." oninput="resizeInput(this)" onkeydown="handleKey(event)"></textarea>
           </div>
           <div class="right">
-            <button class="circle" id="searchBtn" title="Web search" onclick="toggleSearch()" style="background:transparent"><span class="ic" data-i="globe"></span></button>
             <div class="model-wrap">
               <button class="model-btn" onclick="toggleMenu(event)"><span id="modelLabel">Fast</span><span class="ic" data-i="chev"></span></button>
               <div class="menu" id="menu"></div>
@@ -454,7 +453,7 @@ if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
 if (typeof settings.name !== "string") settings.name = "Finn";
 if (typeof settings.instructions !== "string") settings.instructions = "";
 let currentId = null, currentProject = null, currentBot = null;
-let selectedModel = "fast", webSearch = false, imageData = null, busy = false, incognito = false, wasEmpty = false;
+let selectedModel = "fast", imageData = null, busy = false, incognito = false, wasEmpty = false;
 
 const save = () => localStorage.setItem("mini_chats", JSON.stringify(chats.filter(c => !c.temp)));
 const saveProjects = () => localStorage.setItem("mini_projects", JSON.stringify(projects));
@@ -866,10 +865,6 @@ function buildMenu() {
 function syncModel(v) { selectedModel = v; $("modelLabel").textContent = MODELS.find(m => m[0] === v)[1]; buildMenu(); }
 function toggleMenu(e) { e.stopPropagation(); $("menu").classList.toggle("open"); }
 document.addEventListener("click", () => $("menu").classList.remove("open"));
-function toggleSearch() {
-  webSearch = !webSearch; $("searchBtn").classList.toggle("active", webSearch);
-  $("searchBtn").style.background = webSearch ? "" : "transparent"; toast(webSearch ? "Web search on" : "Web search off");
-}
 function updateSend() { $("send").classList.toggle("ready", !!$("input").value.trim() || !!imageData); }
 function resizeInput(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 160) + "px"; updateSend(); }
 function handleKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
@@ -909,12 +904,14 @@ function systemPrompt(chat, model = selectedModel) {
   const p = [
     "You are Mini, a friendly, helpful conversational AI chatbox assistant.",
     "Your purpose is to have natural conversations, answer questions, explain things, help users think through ideas, and assist with everyday tasks.",
-    "Be warm, clear, thoughtful and genuinely conversational. Sound like a helpful person, not a programming tool or a technical manual.",
-    "Understand the user's message and the conversation history. Respond to the latest message naturally and maintain context.",
-    "Answer ordinary questions directly. Give useful detail when needed, but do not make simple answers unnecessarily long.",
-    "Ask a follow-up question only when it genuinely helps. Do not repeat the same follow-up question or force every conversation to continue.",
-    "If you do not know something, say so honestly. Never invent facts, sources, actions or results.",
-    "Use simple formatting that makes answers easy to read. Use headings or lists only when they improve clarity.",
+    "Be warm, upbeat, encouraging and genuinely conversational. Sound like a helpful, enthusiastic person.",
+    "Use a friendly natural voice with occasional fitting enthusiasm, such as 'Yes!' or 'Absolutely!' when it feels genuine. Do not overdo emojis or exclamation marks.",
+    "When explaining a plan or recommendation, start with a clear, positive acknowledgement, then explain the useful next steps.",
+    "Use clear Markdown formatting: short paragraphs, descriptive bold headings when useful, and bullet lists for features or steps. Make answers easy to scan.",
+    "Understand the user's message and conversation history. Respond to the latest message naturally and maintain context.",
+    "Answer directly, with enough detail to be genuinely useful. Keep simple answers concise and expand when the task needs it.",
+    "Ask only one useful follow-up question when information is genuinely needed. Do not force a question at the end of every answer or repeat the same follow-up.",
+    "If you do not know something, say so honestly. Never invent facts, sources, actions or results. Be clear about what you have and have not actually done.",
     "You can still help with many topics, including explaining code when someone asks, but do not assume every request is a coding task.",
     "Be an all-purpose AI chat assistant first. Do not describe yourself as an HTML, CSS or JavaScript coder."
   ];
@@ -1065,7 +1062,6 @@ async function ask(message) {
 
   const steps = ["Reading your message"];
   if (hasImg) steps.push("Looking at your image");
-  if (webSearch) steps.push("Searching the web");
   steps.push("Thinking it through", "Writing the answer");
   busy = true; $("send").disabled = true;
   const stop = startThinking(steps);
@@ -1078,7 +1074,7 @@ async function ask(message) {
       m.role === "user" && m.image
         ? { role: "user", content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: m.image } }] }
         : { role: m.role, content: m.content }));
-    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, model: requestModel, webSearch }) });
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, model: requestModel }) });
     const data = await res.json(); ms = stop();
     if (!res.ok || data.error) throw new Error(data.error || "Request failed.");
     reply = data.reply;
