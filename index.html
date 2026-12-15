@@ -13,7 +13,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1b1b1b;--hover:#2a2a2a;--chip:#303030;--text:#ececec;--muted:#8b8b8b;--border:#2e2e2e;--blue:#2f7cf6;--serif:"Source Serif 4","Tiempos Text",Georgia,serif}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.message,.bubble{-webkit-tap-highlight-color:transparent;outline:none}
+.message:focus,.message:hover{background:none}
 html,body{height:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;font-size:14px}
 button,input,textarea{font:inherit;color:inherit}
@@ -74,7 +76,9 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .message.user{align-items:flex-end}
 .message.assistant{align-items:flex-start}
 .bubble{max-width:88%;line-height:1.7;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-.user .bubble{background:#2a2a2a;padding:10px 16px;border-radius:20px}
+.user .bubble{background:#2a2a2a;padding:10px 16px;border-radius:20px 20px 5px 20px;width:fit-content;outline:none;transition:none}
+.user .bubble:hover,.user .bubble:active,.message.user:hover,.message.user:active{background-color:transparent}
+.user .bubble:hover,.user .bubble:active{background:#2a2a2a}
 .assistant .bubble{padding:2px 0;max-width:100%;font-family:var(--serif);font-size:16.5px;line-height:1.75;animation:fadein .5s}
 @keyframes fadein{from{opacity:0;transform:translateY(4px)}}
 .bubble mark{background:rgba(47,124,246,.28);color:#cfe3ff;padding:1px 5px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -140,6 +144,8 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .work-done summary::after{content:"›";transition:transform .2s;display:inline-block}
 .work-done[open] summary::after{transform:rotate(90deg)}
 .work-done .work-list{margin:12px 0 4px;gap:12px}
+.caret{display:inline-block;width:7px;height:1.05em;margin-left:2px;background:#cfcfcf;vertical-align:-3px;border-radius:2px;animation:caretBlink 1s steps(2) infinite}
+@keyframes caretBlink{50%{opacity:0}}
 
 /* dock */
 .dock{padding:8px 20px 18px;display:flex;flex-direction:column;align-items:center}
@@ -833,6 +839,31 @@ function renderChat() {
 }
 function scrollBottom() { const s = $("stage"); s.scrollTop = s.scrollHeight; }
 
+/* ---------- live writing ---------- */
+function updateLive(m, done) {
+  const nodes = $("chat").querySelectorAll(".message.assistant");
+  const wrap = nodes[nodes.length - 1]; if (!wrap) return;
+  const box = wrap.querySelector(".bubble > div"); if (!box) return;
+  const s = $("stage");
+  const near = s.scrollHeight - s.scrollTop - s.clientHeight < 140;
+  let t = m.content;
+  // close an unfinished code block so it renders as a code card while it streams
+  if ((t.match(/\x60\x60\x60/g) || []).length % 2) t += "\n\x60\x60\x60";
+  box.innerHTML = fmt(t, false) + (done ? "" : '<span class="caret"></span>');
+  if (near) scrollBottom();
+}
+async function typeOut(m, full) {
+  // Fallback when the server isn't streaming: reveal the finished answer quickly
+  const duration = Math.min(3000, Math.max(500, full.length * 5));
+  const step = Math.max(1, Math.ceil(full.length / (duration / 16)));
+  for (let i = 0; i < full.length; i += step) {
+    m.content = full.slice(0, i + step);
+    updateLive(m, false);
+    await new Promise(r => setTimeout(r, 16));
+  }
+  m.content = full;
+}
+
 /* ---------- working activity log ---------- */
 function workRowHTML(s, active) {
   return '<span class="ic">' + icon(active ? "dashed" : (ICONS[s.ic] ? s.ic : "check")) + '</span><span class="work-label">' + esc(s.t) + '</span>';
@@ -1087,7 +1118,8 @@ async function ask(message) {
   steps.push({ ic: "bulb", t: "Thinking it through" }, { ic: "edit", t: "Writing the answer" });
   busy = true; $("send").disabled = true;
   const stop = startThinking(steps);
-  let reply = "", ms = 0;
+  const t0 = performance.now();
+  let reply = "", ms = 0, live = null;
   try {
     // Fast mode sends only the latest 12 messages to reduce input processing time.
     // The full conversation stays saved locally in Mini.
@@ -1096,16 +1128,55 @@ async function ask(message) {
       m.role === "user" && m.image
         ? { role: "user", content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: m.image } }] }
         : { role: m.role, content: m.content }));
-    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, model: requestModel }) });
-    const data = await res.json(); ms = stop();
-    if (!res.ok || data.error) throw new Error(data.error || "Request failed.");
-    reply = data.reply;
-    chat.messages.push({ role: "assistant", content: reply, model: data.model || requestModel, ms, steps });
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, model: requestModel, stream: true }) });
+    const ctype = res.headers.get("content-type") || "";
+    if (res.ok && ctype.includes("text/event-stream") && res.body) {
+      // Real streaming: show the answer as it is written
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      let buf = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split("\n"); buf = lines.pop();
+        for (const line of lines) {
+          const l = line.trim();
+          if (!l.startsWith("data:")) continue;
+          const d = l.slice(5).trim();
+          if (!d || d === "[DONE]") continue;
+          try {
+            const j = JSON.parse(d);
+            const tok = j.choices?.[0]?.delta?.content ?? (typeof j.delta === "string" ? j.delta : "") ?? "";
+            if (tok) {
+              if (!live) {
+                ms = stop();
+                live = { role: "assistant", content: "", model: requestModel, ms, steps };
+                chat.messages.push(live); renderChat();
+              }
+              live.content += tok; updateLive(live, false);
+            }
+          } catch (e) {}
+        }
+      }
+      if (!live) throw new Error("Empty response");
+      live.ms = performance.now() - t0;
+      reply = live.content;
+    } else {
+      const data = await res.json(); ms = stop();
+      if (!res.ok || data.error) throw new Error(data.error || "Request failed.");
+      reply = data.reply;
+      live = { role: "assistant", content: "", model: data.model || requestModel, ms: performance.now() - t0, steps };
+      chat.messages.push(live); renderChat();
+      await typeOut(live, reply);
+    }
   } catch (err) {
     ms = stop();
     console.error("Mini API error:", err);
-    reply = "I couldn't complete that response. Please try again in a moment.";
-    chat.messages.push({ role: "assistant", content: reply, err: true, ms });
+    if (live) { live.content += "\n\n(Connection interrupted.)"; reply = live.content; }
+    else {
+      reply = "I couldn't complete that response. Please try again in a moment.";
+      chat.messages.push({ role: "assistant", content: reply, err: true, ms });
+    }
   } finally {
     stop(); busy = false; $("send").disabled = false; save(); renderChat();
   }
