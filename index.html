@@ -89,6 +89,13 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .bubble pre{background:#141414;border:0;border-radius:0 0 12px 12px;padding:13px 14px;overflow:auto;margin:0;white-space:pre;max-width:100%;font-size:13px;line-height:1.65}
 .bubble pre code{background:none;padding:0;font-size:13px}
 .code-card{margin:13px 0;border:1px solid #343434;border-radius:13px;overflow:hidden;background:#141414;max-width:100%;font-family:Inter,sans-serif}
+.html-file-card{display:flex;align-items:center;gap:11px;width:min(100%,280px);min-height:66px;margin:12px 0;padding:10px 12px;border:1px solid #383838;border-radius:30px;background:#202020;font-family:Inter,sans-serif;overflow:hidden}
+.html-file-icon{width:38px;height:38px;flex:0 0 38px;border-radius:13px;display:grid;place-items:center;background:#263b52;color:#9dccff;font-size:10px;font-weight:700;letter-spacing:.02em}
+.html-file-info{flex:1;min-width:0}
+.html-file-name{font-size:13px;font-weight:600;color:#ededed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.html-file-size{font-size:11px;color:#929292;margin-top:4px}
+.html-file-download{width:32px;height:32px;flex:0 0 32px;border:1px solid #3b3b3b;border-radius:50%;background:#2b2b2b;color:#e8e8e8;font-size:19px;line-height:1}
+.html-file-download:hover{background:#3a3a3a}
 .code-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:#202020;border-bottom:1px solid #303030;min-height:42px}
 .code-toolbar-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .editor-modal{display:none;position:fixed;inset:0;background:#101010;z-index:80;flex-direction:column}
@@ -984,9 +991,30 @@ function highlightCode(source, lang) {
 }
 function makeCodeBlock(language, source) {
   const lang = codeLanguage(language, source);
+  if (lang === "html") {
+    const fileName = "index.html";
+    const bytes = new TextEncoder().encode(source).length;
+    const size = bytes < 1024 ? bytes + " bytes" : (bytes / 1024).toFixed(1) + " KB";
+    return '<section class="html-file-card" data-source="' + encodeURIComponent(source) + '">' +
+      '<div class="html-file-icon">HTML</div><div class="html-file-info"><div class="html-file-name">' + fileName +
+      '</div><div class="html-file-size">' + size + '</div></div>' +
+      '<button class="html-file-download" onclick="downloadHtmlFileCard(this)" aria-label="Download ' + fileName + '" title="Download HTML file">↓</button></section>';
+  }
   return '<section class="code-card"><div class="code-toolbar"><span class="code-language">' +
     esc(lang) + '</span><div class="code-toolbar-actions"><button class="code-action" onclick="openCodeEditorFromButton(this)">Open in editor</button><button class="code-action" onclick="previewCodeFromButton(this)">Preview</button><button class="code-action" onclick="copyCodeFromButton(this)">Copy</button><button class="code-action" onclick="downloadCodeFromButton(this)">Download</button></div></div><pre><code>' + highlightCode(source, lang) +
     '</code></pre></section>';
+}
+function downloadHtmlFileCard(button) {
+  const card = button.closest(".html-file-card");
+  if (!card) return;
+  let source = "";
+  try { source = decodeURIComponent(card.dataset.source || ""); } catch (e) { toast("Couldn't prepare the HTML file"); return; }
+  const blob = new Blob([source], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = "index.html";
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function inlineFmt(seg) {
   return esc(seg).replace(/==([\s\S]+?)==/g,"<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>").replace(/\x60([^\x60\n]+)\x60/g,"<code>$1</code>");
