@@ -1323,7 +1323,7 @@ function systemPrompt(chat, model = selectedModel) {
     p.push("FAST MODE: Prioritise speed. Give the direct answer first, use concise wording, avoid unnecessary reasoning or long introductions, and keep simple answers short. Still be accurate and helpful.");
   }
   if (model === "coding") {
-    p.push("CODING MODE: You are Mini's specialist software developer. Write complete, correct, runnable code. For web projects, provide a complete HTML document with CSS and JavaScript included unless the user asks for separate files. Never omit important sections, use fake placeholder code, or cut off code. Follow the user's exact requirements. Explain briefly after the code when useful. If fixing code, preserve existing features and return the complete updated code when asked.");
+    p.push("CODING MODE: You are Mini's expert software engineer. Think like a careful senior developer. First understand the existing project, exact request, skill level, and constraints. Preserve existing working features and avoid unnecessary rewrites. Give complete, runnable code rather than fragments when a full file is requested. Never use fake placeholders, TODOs, omitted sections, or pretend code was tested. Check syntax, imports, variable names, event handlers, API shapes, async flows, edge cases, security, accessibility, and mobile layouts before answering. For debugging, identify the likely root cause, explain it briefly, and provide a precise fix. For websites, prefer accessible semantic HTML, responsive CSS, and plain JavaScript unless a framework is requested. Keep secrets and API keys on the server, never in frontend code. If a required file or backend is not visible, ask for it instead of inventing its contents. When asked to edit existing code, return the entire corrected file if requested and clearly state which file it belongs in.");
   }
   if (settings.instructions) p.push("User instructions: " + settings.instructions);
   const b = bots.find(x => x.id === chat.botId);
@@ -1352,8 +1352,9 @@ function makeChatTitle(message) {
   return title.charAt(0).toUpperCase() + title.slice(1);
 }
 function isCodingRequest(message) {
-  return /\b(write|make|build|create|code|coding|program|programming|debug|fix|edit|update)\b/i.test(message) &&
-    /\b(html|css|javascript|js|website|webpage|web app|app|script|python|code|coding|bug|error|function|component|game)\b/i.test(message);
+  const text = String(message || "");
+  return /\b(write|make|build|create|code|coding|program|programming|debug|fix|edit|update|deploy|run|compile|refactor|implement|develop|website|webpage|app|script|function|component|api|backend|frontend|worker|github|html|css|javascript|typescript|python|sql|react|node|bug|error|terminal|command|game)\b/i.test(text) &&
+    !/^\s*(what does|what is|define|meaning of)\b/i.test(text);
 }
 let activeCodeLanguage = "html";
 function openCodeEditor(code = "", language = "html") {
@@ -1714,10 +1715,35 @@ function listen() {
   try { r.start(); } catch (e) { setTimeout(listen, 500); }
 }
 let voiceStreamActive = false, voiceStreamPending = "", voiceStreamCount = 0, voiceStreamWaiters = [];
+function speechText(text) {
+  return String(text || "")
+    .replace(/\x60\x60\x60[\\s\\S]*?\x60\x60\x60/g, " ")
+    .replace(/!\\[([^\\]]*)\\]\\([^)]+\\)/g, " ")
+    .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
+    .replace(/https?:\\/\\/\\S+/g, " ")
+    .replace(/[*_~#>~=]/g, "")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+function britishVoice() {
+  const voices = speechSynthesis.getVoices();
+  const british = voices.filter(v => /^en-GB/i.test(v.lang) || /United Kingdom|British/i.test(v.name));
+  return british.find(v => /male|daniel|arthur|oliver|george|ryan|brian|alfie/i.test(v.name)) || british[0] || null;
+}
+function applyBritishVoice(utterance) {
+  utterance.lang = "en-GB";
+  const choice = britishVoice();
+  if (choice) utterance.voice = choice;
+  utterance.rate = 0.96;
+  utterance.pitch = 0.92;
+}
 function queueVoiceChunk(chunk) {
   if (!chunk || !voice.on) return;
+  const clean = speechText(chunk);
+  if (!clean) return;
   voiceStreamCount++;
-  const u = new SpeechSynthesisUtterance(chunk.replace(/[*#\x60_>~=]/g, ""));
+  const u = new SpeechSynthesisUtterance(clean);
+  applyBritishVoice(u);
   const ended = () => {
     voiceStreamCount = Math.max(0, voiceStreamCount - 1);
     if (!voiceStreamActive && voiceStreamCount === 0) voiceStreamWaiters.splice(0).forEach(resolve => resolve());
@@ -1769,8 +1795,12 @@ async function voiceTurn(text) {
 function speak(t) {
   return new Promise(res => {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.replace(/[*#`_>~=]/g, ""));
-    u.onend = u.onerror = () => res(); speechSynthesis.speak(u);
+    const clean = speechText(t);
+    if (!clean) return res();
+    const u = new SpeechSynthesisUtterance(clean);
+    applyBritishVoice(u);
+    u.onend = u.onerror = () => res();
+    speechSynthesis.speak(u);
   });
 }
 function skipSpeech() { if ($("orb").dataset.state === "speak") speechSynthesis.cancel(); }
