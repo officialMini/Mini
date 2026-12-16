@@ -69,6 +69,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .pill-btn:hover{background:var(--hover)}
 .pill-btn svg{width:17px;height:17px}
 body.incog .pill-btn.priv{background:#162a4d;color:#7fb2ff}
+body.incog .pill-btn.priv svg{fill:currentColor}
 body.incog .composer{border:1px dashed #3e6bb8}
 
 .stage{flex:1;overflow-y:auto;padding:20px 22px}
@@ -83,8 +84,8 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .assistant .bubble{padding:2px 0;max-width:100%;font-family:var(--serif);font-size:16.5px;line-height:1.75;animation:fadein .5s}
 @keyframes fadein{from{opacity:0;transform:translateY(4px)}}
 .bubble mark{background:rgba(47,124,246,.28);color:#cfe3ff;padding:1px 5px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.bubble strong{font-weight:600}
-.bubble code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:#262626;padding:1px 5px;border-radius:5px}
+.bubble strong,.pop-ans strong{font-weight:600;color:#5aa2ff}
+.bubble code,.pop-ans code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:#262626;border:1px solid #3a3a3a;padding:1px 6px;border-radius:6px}
 .bubble pre{background:#141414;border:0;border-radius:0 0 12px 12px;padding:13px 14px;overflow:auto;margin:0;white-space:pre;max-width:100%;font-size:13px;line-height:1.65}
 .bubble pre code{background:none;padding:0;font-size:13px}
 .code-card{margin:13px 0;border:1px solid #343434;border-radius:13px;overflow:hidden;background:#141414;max-width:100%;font-family:Inter,sans-serif}
@@ -136,6 +137,12 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .work-row{display:flex;align-items:center;gap:12px;font-size:13.5px;color:#9a9a9a;animation:miniAppear .3s ease both}
 .work-row svg{width:16px;height:16px;color:#7d7d7d}
 .work-row.active svg{color:#cfcfcf;animation:workSpin 1.6s linear infinite}
+.work-row.active svg.mbot{width:19px;height:19px;color:#e4e4e4;animation:botBob 1.1s ease-in-out infinite;transform-origin:50% 90%;overflow:visible}
+.work-row svg.mbot{fill:currentColor;stroke:none}
+.mbot .eye{fill:var(--bg)}
+.mbot .bulb{animation:bulbGlow 1.1s ease-in-out infinite}
+@keyframes botBob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.04,.97)}}
+@keyframes bulbGlow{0%,100%{opacity:.55}50%{opacity:1}}
 .work-row.active .work-label{background:linear-gradient(90deg,#8a8a8a 0%,#fff 50%,#8a8a8a 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:workShimmer 1.6s linear infinite}
 @keyframes workSpin{to{transform:rotate(360deg)}}
 @keyframes workShimmer{to{background-position:-200% 0}}
@@ -147,6 +154,75 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .work-done .work-list{margin:12px 0 4px;gap:12px}
 .caret{display:inline-block;width:7px;height:1.05em;margin-left:2px;background:#cfcfcf;vertical-align:-3px;border-radius:2px;animation:caretBlink 1s steps(2) infinite}
 @keyframes caretBlink{50%{opacity:0}}
+.plus-wrap{position:relative;flex-shrink:0}
+.menu.plus-menu{left:0;right:auto;top:40px;min-width:210px}
+.menu.plus-menu.up{top:auto;bottom:40px}
+.menu.plus-menu button{display:flex;align-items:center;gap:11px;padding:10px 12px}
+.menu.plus-menu button svg{width:17px;height:17px;color:#aaa}
+.menu.plus-menu button small{display:block;color:#777;font-size:11px;margin-top:1px}
+.circle.open{background:#3a3a3a;color:#fff}
+.import-sep{text-align:center;color:#6f6f6f;font-size:12px;margin:6px 0 18px;display:flex;align-items:center;gap:10px}
+.import-sep::before,.import-sep::after{content:"";flex:1;height:1px;background:#2e2e2e}
+.file-chip{display:inline-block;background:#2c2c2c;border:1px solid #3a3a3a;border-radius:10px;padding:5px 10px;font-size:12.5px;margin-bottom:8px;color:#ccc;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.circle .ic svg{transition:transform .2s}
+.circle.open .ic svg{transform:rotate(45deg)}
+/* sidebar upgrades */
+.side-backdrop{display:none}
+.sec .side-label.tog{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;border-radius:8px}
+.sec .side-label.tog:hover{color:#bbb}
+.sec .side-label.tog::after{content:"";width:7px;height:7px;border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(45deg);margin-right:4px;transition:transform .2s}
+.sec.closed .side-label.tog::after{transform:rotate(-45deg)}
+.sec.closed .sec-body{display:none}
+.grp{color:#6f6f6f;font-size:11px;padding:10px 10px 3px;letter-spacing:.02em}
+.nav-item kbd{margin-left:auto;font:11px ui-monospace,Menlo,Consolas,monospace;color:#777;border:1px solid #333;border-radius:5px;padding:1px 5px}
+.hrow .act{position:absolute;width:26px;height:26px;border-radius:7px;display:none;place-items:center;color:#999}
+.hrow .act svg{width:14px;height:14px}
+.hrow:hover .act{display:grid}
+.hrow .act:not(.del):hover{background:#3a3a3a;color:#fff}
+.hrow .act.on{display:grid;color:#f5c542}
+.hrow .act.on svg{fill:#f5c542}
+.hrow.starred .nav-item{padding-right:60px}
+.hrow.multi:hover .nav-item{padding-right:88px}
+@media(hover:none){.hrow .act{display:grid}.hrow.multi .nav-item{padding-right:88px}}
+.auth-box{display:flex;gap:8px;padding:6px 6px 8px}
+.auth-btn{flex:1;height:34px;border-radius:10px;border:1px solid #3a3a3a;font-size:13px;color:#e6e6e6}
+.auth-btn:hover{background:var(--hover)}
+.auth-btn.primary{background:#2f7cf6;border-color:#2f7cf6;color:#fff;font-weight:500}
+.auth-btn.primary:hover{background:#4a8ff8}
+.avatar{display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff}
+.avatar.big{width:44px;height:44px;font-size:18px}
+.auth-err{color:#ff7b7f;font-size:12.5px;min-height:18px;margin-top:6px}
+.auth-switch{text-align:center;margin-top:14px;font-size:13px;color:#a5a5a5}
+.auth-switch a{color:#5aa2ff;cursor:pointer}
+.auth-note{text-align:center;margin-top:8px;font-size:11.5px;color:#6f6f6f;line-height:1.4}
+.acct-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.acct-head small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.pgroup{color:var(--muted);font-size:12px;margin:14px 0 2px;padding:0 2px}
+.scrow{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid #2e2e2e;font-size:13.5px}
+.scrow:last-child{border-bottom:0}
+.scrow kbd{font:12px ui-monospace,Menlo,Consolas,monospace;color:#ccc;background:#2c2c2c;border:1px solid #3a3a3a;border-radius:6px;padding:2px 7px}
+
+/* Ask about highlighted text */
+::highlight(ask){background:rgba(47,124,246,.45);color:#fff}
+#askPop{position:fixed;z-index:70;width:310px;max-width:calc(100vw - 16px);display:none;flex-direction:column;gap:8px;background:#222;border:1px solid #3a3a3a;border-radius:16px;padding:10px;box-shadow:0 12px 40px #000a;animation:miniAppear .18s ease both;font-size:13.5px;color:var(--text)}
+#askPop .ap-head{display:flex;justify-content:space-between;align-items:center;color:#9a9a9a;font-size:12px}
+#askPop .ap-x{background:none;border:0;color:#999;font-size:19px;cursor:pointer;line-height:1;padding:0 4px}
+#askPop .ap-x:hover{color:#fff}
+#askPop .ap-quote{border-left:3px solid #2f7cf6;padding:2px 8px;color:#b8b8b8;font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#askPop .ap-body{display:none;max-height:250px;overflow:auto;flex-direction:column;gap:8px}
+#askPop .ap-q{align-self:flex-end;background:#333;border-radius:12px;padding:6px 10px;max-width:90%;word-break:break-word}
+#askPop .ap-a{line-height:1.55;word-break:break-word}
+#askPop .ap-a .code-card{font-size:12px}
+#askPop .pop-think{display:flex;align-items:center;gap:8px;color:#9a9a9a}
+#askPop .pop-think svg.mbot{width:19px;height:19px;color:#e4e4e4;fill:currentColor;stroke:none;animation:botBob 1.1s ease-in-out infinite;overflow:visible}
+#askPop .ap-chips{display:flex;gap:6px;flex-wrap:wrap}
+#askPop .ap-chips button{background:#2c2c2c;border:1px solid #3a3a3a;color:#ddd;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+#askPop .ap-chips button:hover{background:#363636}
+#askPop .ap-row{display:flex;gap:6px}
+#askPop .ap-row input{flex:1;min-width:0;background:#1a1a1a;border:1px solid #3a3a3a;border-radius:10px;padding:8px 10px;color:var(--text);font-size:13.5px;outline:0;font-family:inherit}
+#askPop .ap-row input:focus{border-color:#2f7cf6}
+#askPop .ap-row button{background:#2f7cf6;border:0;color:#fff;border-radius:10px;width:34px;cursor:pointer;font-size:16px}
+
 
 /* dock */
 .dock{padding:8px 20px 18px;display:flex;flex-direction:column;align-items:center}
@@ -171,8 +247,9 @@ textarea::placeholder{color:#7d7d7d}
 .model-btn{display:flex;align-items:center;gap:5px;height:30px;padding:0 8px;border-radius:15px;color:#e2e2e2;font-size:13px;font-weight:500}
 .model-btn:hover{background:var(--hover)}
 .model-btn svg{width:12px;height:12px;color:#999}
-.menu{display:none;position:absolute;right:0;bottom:38px;min-width:150px;background:#262626;border:1px solid #3a3a3a;border-radius:14px;padding:5px;z-index:10;box-shadow:0 8px 30px #0008}
+.menu{display:none;position:absolute;right:0;top:38px;min-width:150px;background:#262626;border:1px solid #3a3a3a;border-radius:14px;padding:5px;z-index:10;box-shadow:0 8px 30px #0008}
 .menu.open{display:block}
+.menu.up{top:auto;bottom:38px}
 .menu button{display:block;width:100%;text-align:left;padding:8px 11px;border-radius:9px;font-size:13px;color:#ddd}
 .menu button:hover{background:#333}
 .menu button.sel{color:#7fb2ff}
@@ -240,6 +317,7 @@ textarea::placeholder{color:#7d7d7d}
 @media(max-width:760px){
  .sidebar{position:fixed;z-index:20;top:0;bottom:0;left:0;margin-left:0!important;transform:translateX(-100%);background:var(--bg);width:260px}
  .sidebar.open{transform:translateX(0);box-shadow:6px 0 30px #0008}
+ .sidebar.open ~ .side-backdrop{display:block;position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.55);animation:miniAppear .2s ease both}
  #sideOpen{display:grid!important}
  .pill-btn span{display:none}
  .welcome{font-size:25px}
@@ -258,22 +336,23 @@ textarea::placeholder{color:#7d7d7d}
     <button class="new-chat" onclick="newChat()"><span class="plus-blue"><span class="ic" data-i="plus"></span></span>New chat</button>
     <div class="side-scroll">
       <div style="height:8px"></div>
+      <button class="nav-item" onclick="openSearch()"><span class="ic" data-i="search"></span>Search chats<kbd>Ctrl K</kbd></button>
       <button class="nav-item" onclick="openLibrary()"><span class="ic" data-i="library"></span>Library</button>
+      <button class="nav-item" onclick="openPrompts()"><span class="ic" data-i="bulb"></span>Prompt ideas</button>
+      <button class="nav-item" onclick="goCoding()"><span class="ic" data-i="code"></span>Coding mode</button>
+      <button class="nav-item" onclick="openShortcuts()"><span class="ic" data-i="key"></span>Shortcuts</button>
       <button class="nav-item" id="installBtn" title="Install Mini as an app" onclick="installMini()" hidden><span class="ic" data-i="plus"></span>Install Mini</button>
-      <div class="side-label">Bots</div>
-      <div id="bots"></div>
-      <button class="nav-item" onclick="newBot()"><span class="ic" data-i="plus"></span>Create a bot</button>
-      <div class="side-label">Projects</div>
-      <div id="projects"></div>
-      <button class="nav-item green" onclick="newProject()"><span class="ic" data-i="plus"></span>New Project</button>
-      <div class="side-label">Chats</div>
-      <div id="history"></div>
+      <div class="sec" data-sec="starred" id="sec-starred" hidden><div class="side-label tog">Starred</div><div class="sec-body" id="starred"></div></div>
+      <div class="sec" data-sec="projects"><div class="side-label tog">Projects</div><div class="sec-body"><div id="projects"></div><button class="nav-item green" onclick="newProject()"><span class="ic" data-i="plus"></span>New Project</button></div></div>
+      <div class="sec" data-sec="chats"><div class="side-label tog">Chats</div><div class="sec-body" id="history"></div></div>
     </div>
+    <div class="auth-box" id="authBox"><button class="auth-btn" onclick="openAuth('in')">Sign in</button><button class="auth-btn primary" onclick="openAuth('up')">Sign up</button></div>
     <div class="user-row">
-      <button class="user" onclick="openSettings()" title="Settings"><div class="avatar"></div><span class="lbl" id="userName">Finn</span></button>
+      <button class="user" id="userBtn" title="Settings"><div class="avatar"></div><span class="lbl" id="userName">Finn</span></button>
       <button class="ghost" title="Apps &amp; data" onclick="openApps()"><span class="ic" data-i="apps"></span></button>
     </div>
   </aside>
+  <div class="side-backdrop" id="sideBackdrop" onclick="closeMobileSidebar()"></div>
 
   <main class="main empty" id="main">
     <header class="topbar">
@@ -282,7 +361,7 @@ textarea::placeholder{color:#7d7d7d}
         <span class="ctx" id="ctx"></span>
       </div>
       <div class="top-right">
-        <button class="pill-btn priv" id="privBtn" title="Incognito: chats aren't saved" onclick="toggleIncognito()"><span class="ic" data-i="dashed"></span><span>Private</span></button>
+        <button class="pill-btn priv" id="privBtn" title="Incognito: chats aren't saved" onclick="toggleIncognito()"><span class="ic" data-i="incognito"></span><span>Incognito</span></button>
         <button class="ghost" title="Chat options" onclick="openChatOptions()"><span class="ic" data-i="panelR"></span></button>
       </div>
     </header>
@@ -293,8 +372,17 @@ textarea::placeholder{color:#7d7d7d}
       <h1 class="welcome" id="welcome"></h1>
       <div class="composer-wrap">
         <div class="composer">
-          <button class="circle" title="Attach image" onclick="$('file').click()"><span class="ic" data-i="plus"></span></button>
-          <input type="file" id="file" accept="image/*" hidden onchange="selectImage(event)">
+          <div class="plus-wrap">
+            <button class="circle" id="plusBtn" title="Add" onclick="togglePlus(event)"><span class="ic" data-i="plus"></span></button>
+            <div class="menu plus-menu" id="plusMenu">
+              <button onclick="plusPick('file')"><span class="ic" data-i="upload"></span><span>Upload file<small>Image, text or code</small></span></button>
+              <button onclick="plusPick('camera')"><span class="ic" data-i="camera"></span><span>Camera<small>Take a photo</small></span></button>
+              <button onclick="plusPick('chat')"><span class="ic" data-i="chatup"></span><span>Upload chat<small>Add a saved chat to this one</small></span></button>
+            </div>
+          </div>
+          <input type="file" id="file" accept="image/*,.txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.html,.css,.xml,.yml,.yaml,.log,.sql,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.ini,.toml" hidden onchange="selectAttachment(event)">
+          <input type="file" id="cam" accept="image/*" capture="environment" hidden onchange="selectAttachment(event)">
+          <input type="file" id="chatUp" accept=".json,application/json,.txt,text/plain" hidden onchange="uploadChatIntoCurrent(event)">
           <div class="col">
             <div class="preview" id="preview"><img id="previewImage"><span id="previewName"></span><button onclick="removeImage()">✕</button></div>
             <textarea id="input" rows="1" placeholder="Ask, create images, or build anything..." oninput="resizeInput(this)" onkeydown="handleKey(event)"></textarea>
@@ -317,7 +405,7 @@ textarea::placeholder{color:#7d7d7d}
 
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="card" id="card"></div></div>
-<input type="file" id="imp" accept="application/json" hidden onchange="importChats(event)">
+<input type="file" id="imp" accept=".json,application/json,.txt,text/plain" hidden onchange="importChats(event)">
 <div class="toast" id="toast"></div>
 <div class="editor-modal" id="editorModal">
   <header class="editor-head">
@@ -420,6 +508,15 @@ const ICONS = {
   spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5"/>',
   file:'<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5z"/><path d="M14 3.5V8h4"/>'
 };
+Object.assign(ICONS, {
+  star:'<path d="m12 3.5 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z"/>',
+  user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  logout:'<path d="M10 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h4M15 8l4 4-4 4M19 12H9.5"/>',
+  incognito:'<path d="M3.5 11h17M6.5 11l1.4-5.1a1 1 0 0 1 1-.75h6.2a1 1 0 0 1 1 .75L17.5 11"/><circle cx="8" cy="16.5" r="2.6"/><circle cx="16" cy="16.5" r="2.6"/><path d="M10.6 16.3c.9-.5 1.9-.5 2.8 0"/>',
+  camera:'<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.3"/>',
+  chatup:'<path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v8a1.5 1.5 0 0 1-1.5 1.5h-7L8 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M12 14V8.5M9.5 11l2.5-2.5 2.5 2.5"/>',
+  key:'<rect x="3" y="6.5" width="18" height="11" rx="2"/><path d="M7 10.5h.01M10 10.5h.01M13 10.5h.01M16 10.5h.01M8 14h8"/>'
+});
 const icon = n => `<svg viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 function hydrate(root = document) { root.querySelectorAll("[data-i]").forEach(e => e.innerHTML = icon(e.dataset.i)); }
 
@@ -434,10 +531,17 @@ function safeLoad(key, fallback) {
   }
 }
 
-let chats = safeLoad("mini_chats", []);
-let projects = safeLoad("mini_projects", []);
-let bots = safeLoad("mini_bots", []);
-let settings = safeLoad("mini_settings", {
+/* accounts live in this browser only; each account gets its own saved chats */
+let session = null;
+try {
+  const sId = localStorage.getItem("mini_session"), accs = JSON.parse(localStorage.getItem("mini_accounts") || "[]");
+  if (sId && Array.isArray(accs) && accs.some(a => a && a.email === sId)) session = sId;
+} catch (e) {}
+const SK = n => session ? "mini_u_" + session + "_" + n : "mini_" + n;
+let chats = safeLoad(SK("chats"), []);
+let projects = safeLoad(SK("projects"), []);
+let bots = safeLoad(SK("bots"), []);
+let settings = safeLoad(SK("settings"), {
   name: "Finn",
   instructions: ""
 });
@@ -464,10 +568,10 @@ if (typeof settings.instructions !== "string") settings.instructions = "";
 let currentId = null, currentProject = null, currentBot = null;
 let selectedModel = "fast", imageData = null, busy = false, incognito = false, wasEmpty = false;
 
-const save = () => localStorage.setItem("mini_chats", JSON.stringify(chats.filter(c => !c.temp)));
-const saveProjects = () => localStorage.setItem("mini_projects", JSON.stringify(projects));
-const saveBots = () => localStorage.setItem("mini_bots", JSON.stringify(bots));
-const saveSettings = () => localStorage.setItem("mini_settings", JSON.stringify(settings));
+const save = () => localStorage.setItem(SK("chats"), JSON.stringify(chats.filter(c => !c.temp)));
+const saveProjects = () => localStorage.setItem(SK("projects"), JSON.stringify(projects));
+const saveBots = () => localStorage.setItem(SK("bots"), JSON.stringify(bots));
+const saveSettings = () => localStorage.setItem(SK("settings"), JSON.stringify(settings));
 const currentChat = () => chats.find(c => c.id === currentId);
 const closeMobileSidebar = () => $("sidebar").classList.remove("open");
 
@@ -512,28 +616,63 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- sidebar rows ---------- */
-function rowEl(label, ic, sel, onOpen, onDel, delTitle, green) {
-  const r = document.createElement("div"); r.className = "hrow" + (sel ? " sel" : "");
+function rowEl(label, ic, sel, onOpen, onDel, delTitle, green, extras) {
+  extras = extras || [];
+  const r = document.createElement("div");
+  r.className = "hrow" + (sel ? " sel" : "") + (extras.length ? " multi" : "") + (extras.some(x => x.on) ? " starred" : "");
   const b = document.createElement("button"); b.className = "nav-item" + (green ? " green" : "");
   b.innerHTML = (ic ? `<span class="ic">${icon(ic)}</span>` : "") + `<span class="lbl">${esc(label)}</span>`;
   b.onclick = onOpen;
-  const d = document.createElement("button"); d.className = "del"; d.title = delTitle; d.innerHTML = icon("trash");
-  d.onclick = e => { e.stopPropagation(); onDel(); };
-  r.append(b, d); return r;
+  const mk = (name, title, fn, cls, right) => {
+    const d = document.createElement("button"); d.className = "act " + cls; d.title = title; d.innerHTML = icon(name);
+    d.style.right = right + "px"; d.onclick = e => { e.stopPropagation(); fn(); }; return d;
+  };
+  r.append(b, mk("trash", delTitle, onDel, "del", 4));
+  extras.forEach((x, i) => r.append(mk(x.ic, x.title, x.fn, x.on ? "on" : "", 4 + 28 * (i + 1))));
+  return r;
 }
-
+function dayLabel(ts) {
+  if (!Number.isFinite(ts)) return "Older";
+  const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((sod(new Date()) - sod(new Date(ts))) / 86400000);
+  return diff <= 0 ? "Today" : diff === 1 ? "Yesterday" : diff < 8 ? "Previous 7 days" : diff < 31 ? "Previous 30 days" : "Older";
+}
+function chatRow(c) {
+  return rowEl(c.title || "New conversation", null, c.id === currentId, () => openChat(c.id), () => deleteChat(c.id), "Delete chat", false, [
+    { ic: "star", title: c.starred ? "Remove star" : "Star chat", fn: () => toggleStar(c.id), on: !!c.starred },
+    { ic: "edit", title: "Rename chat", fn: () => renameChat(c.id) }
+  ]);
+}
 function renderHistory() {
+  const base = [...chats].reverse().filter(c => !c.temp && (!currentProject || c.projectId === currentProject));
+  const star = base.filter(c => c.starred), rest = base.filter(c => !c.starred);
+  const st = $("starred"); st.innerHTML = "";
+  $("sec-starred").hidden = !star.length;
+  star.forEach(c => st.appendChild(chatRow(c)));
   const el = $("history"); el.innerHTML = "";
-  const list = [...chats].reverse().filter(c => !c.temp && (!currentProject || c.projectId === currentProject));
-  if (!list.length) el.innerHTML = '<div class="empty-note" style="font-size:12px">No chats yet</div>';
-  list.forEach(c => el.appendChild(rowEl(c.title || "New conversation", null, c.id === currentId, () => openChat(c.id), () => deleteChat(c.id), "Delete chat")));
+  if (!rest.length) { el.innerHTML = '<div class="empty-note" style="font-size:12px">' + (star.length ? "No other chats" : "No chats yet") + '</div>'; return; }
+  let lastGroup = "";
+  rest.forEach(c => {
+    const g = dayLabel(Number(c.id));
+    if (g !== lastGroup) { const h = document.createElement("div"); h.className = "grp"; h.textContent = g; el.appendChild(h); lastGroup = g; }
+    el.appendChild(chatRow(c));
+  });
+}
+function toggleStar(id) {
+  const ch = chats.find(c => c.id === id); if (!ch) return;
+  ch.starred = !ch.starred; save(); renderHistory(); toast(ch.starred ? "Chat starred" : "Star removed");
+}
+async function renameChat(id) {
+  const ch = chats.find(c => c.id === id); if (!ch) return;
+  const n = await promptBox("Rename chat", "Chat title", ch.title || "");
+  if (n && n.trim()) { ch.title = n.trim().slice(0, 60); ch.titleAuto = false; save(); renderHistory(); }
 }
 function renderProjects() {
   const el = $("projects"); el.innerHTML = "";
   projects.forEach(p => el.appendChild(rowEl(p.name, "folder", p.id === currentProject, () => selectProject(p.id), () => deleteProject(p.id), "Delete project", true)));
 }
 function renderBots() {
-  const el = $("bots"); el.innerHTML = "";
+  const el = $("bots"); if (!el) return; el.innerHTML = "";
   bots.forEach(b => el.appendChild(rowEl(b.name, "bot", b.id === currentBot, () => selectBot(b.id), () => deleteBot(b.id), "Delete bot")));
 }
 function updateCtx() {
@@ -708,11 +847,22 @@ function importChats(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
+    const raw = String(r.result || ""); let added = [];
     try {
-      const arr = JSON.parse(r.result); let n = 0;
-      arr.forEach(c => { if (c && c.id && Array.isArray(c.messages) && !chats.some(x => x.id === c.id)) { chats.push(c); n++; } });
-      save(); renderHistory(); toast(n + " chats imported");
-    } catch (err) { toast("That file isn't a Mini export"); }
+      const data = JSON.parse(raw), arr = Array.isArray(data) ? data : [data];
+      arr.forEach(c => { if (c && c.id && Array.isArray(c.messages) && !chats.some(x => x.id === c.id)) { chats.push(c); added.push(c); } });
+    } catch (err) {
+      // a "Download as text" transcript: lines that start with "You:" and "Mini:"
+      const parts = raw.replace(/\r/g, "").split(/\n\n(?=(?:You|Mini): )/).map(x => x.trim()).filter(Boolean);
+      const msgs = parts.filter(x => /^(You|Mini): /.test(x)).map(x => ({ role: x.startsWith("You: ") ? "user" : "assistant", content: x.replace(/^(You|Mini): /, "") }));
+      if (msgs.length) {
+        const c = { id: String(Date.now()), title: f.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Imported chat", titleAuto: false, messages: msgs };
+        chats.push(c); added.push(c);
+      }
+    }
+    if (!added.length) return toast("Couldn't find any new chats in that file");
+    save(); renderHistory();
+    if (added.length === 1) { openChat(added[0].id); toast("Chat imported"); } else toast(added.length + " chats imported");
   };
   r.readAsText(f); e.target.value = "";
 }
@@ -785,21 +935,52 @@ function makeCodeBlock(language, source) {
     esc(lang) + '</span><div class="code-toolbar-actions"><button class="code-action" onclick="openCodeEditorFromButton(this)">Open in editor</button><button class="code-action" onclick="previewCodeFromButton(this)">Preview</button><button class="code-action" onclick="copyCodeFromButton(this)">Copy</button><button class="code-action" onclick="downloadCodeFromButton(this)">Download</button></div></div><pre><code>' + highlightCode(source, lang) +
     '</code></pre></section>';
 }
+function inlineFmt(seg) {
+  return esc(seg).replace(/==([\s\S]+?)==/g,"<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>").replace(/\x60([^\x60\n]+)\x60/g,"<code>$1</code>");
+}
+// Code the AI forgot to fence (a bare HTML page, or indented code lines) still goes into a code box
+function looseFmt(seg) {
+  if (!seg) return "";
+  const doc = /(?:^|\n)[ \t]*(<!doctype html[\s\S]*?<\/html>|<!doctype html[\s\S]*$|<html[\s\S]*?<\/html>)/i;
+  const m = doc.exec(seg);
+  if (m) {
+    const start = m.index + m[0].indexOf(m[1]);
+    return looseFmt(seg.slice(0, start)) + makeCodeBlock("html", m[1].trim()) + looseFmt(seg.slice(start + m[1].length));
+  }
+  const lines = seg.split("\n"), isInd = l => /^( {4,}|\t)\S/.test(l);
+  let out = "", txt = [], i = 0;
+  const flushText = () => { if (txt.length) { out += inlineFmt(txt.join("\n")); txt = []; } };
+  while (i < lines.length) {
+    if (isInd(lines[i])) {
+      let j = i; while (j < lines.length && (isInd(lines[j]) || (!lines[j].trim() && j + 1 < lines.length && isInd(lines[j + 1])))) j++;
+      const run = lines.slice(i, j);
+      if (run.length >= 2 && run.some(l => /[{};=<>()]/.test(l))) {
+        const ind = Math.min(...run.filter(l => l.trim()).map(l => l.match(/^[ \t]*/)[0].replace(/\t/g, "    ").length));
+        flushText();
+        out += makeCodeBlock("", run.map(l => l.replace(/\t/g, "    ").slice(ind)).join("\n"));
+        i = j; continue;
+      }
+    }
+    txt.push(lines[i]); i++;
+  }
+  flushText();
+  return out;
+}
 function fmt(t, plain) {
-
   const fence = /\x60\x60\x60([^\n\x60]*)\n?([\s\S]*?)\x60\x60\x60/g;
   let out = "", last = 0, match;
   while ((match = fence.exec(t))) {
-    out += esc(t.slice(last, match.index)).replace(/==([\s\S]+?)==/g,"<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>").replace(/\x60([^\x60\n]+)\x60/g,"<code>$1</code>");
+    out += plain ? inlineFmt(t.slice(last, match.index)) : looseFmt(t.slice(last, match.index));
     out += makeCodeBlock(match[1], match[2].replace(/\n$/, ""));
     last = match.index + match[0].length;
   }
-  out += esc(t.slice(last)).replace(/==([\s\S]+?)==/g,"<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>").replace(/\x60([^\x60\n]+)\x60/g,"<code>$1</code>");
+  out += plain ? inlineFmt(t.slice(last)) : looseFmt(t.slice(last));
   return out;
 }
 function fmtSecs(s) { return s < 1 ? "<1s" : s < 10 ? s.toFixed(1) + "s" : Math.round(s) + "s"; }
 
 function renderChat() {
+  if (typeof hideAskPop === "function" && askState && !askState.busy) hideAskPop();
   const chat = $("chat"); chat.innerHTML = "";
   const data = currentChat(), empty = !data || !data.messages.length;
   $("main").classList.toggle("empty", empty);
@@ -807,9 +988,11 @@ function renderChat() {
   wasEmpty = empty;
   if (empty) return;
   data.messages.forEach(m => {
+    if (m.importedFrom) { const sep = document.createElement("div"); sep.className = "import-sep"; sep.textContent = "Imported chat: " + m.importedFrom; chat.appendChild(sep); }
     const wrap = document.createElement("div"); wrap.className = "message " + m.role;
     const bubble = document.createElement("div"); bubble.className = "bubble";
     if (m.image) { const img = document.createElement("img"); img.src = m.image; bubble.appendChild(img); }
+    if (m.attach) { const chip = document.createElement("div"); chip.className = "file-chip"; chip.textContent = "📄 " + m.attach.name; bubble.appendChild(chip); }
     const text = document.createElement("div");
     if (m.role === "assistant") { text.innerHTML = fmt(m.content, m.err); } else text.textContent = m.content;
     bubble.appendChild(text); wrap.appendChild(bubble);
@@ -866,8 +1049,11 @@ async function typeOut(m, full) {
 }
 
 /* ---------- working activity log ---------- */
+const BOT_PLAIN = '<svg class="mbot" viewBox="55 55 260 260" aria-hidden="true"><path d="M110 140 L92 200" stroke="currentColor" stroke-width="28" stroke-linecap="round" fill="none"/><path d="M262 140 L278 205" stroke="currentColor" stroke-width="28" stroke-linecap="round" fill="none"/><circle cx="185" cy="178" r="92" fill="currentColor"/><rect x="123" y="228" width="44" height="56" rx="22" fill="currentColor"/><rect x="205" y="228" width="44" height="56" rx="22" fill="currentColor"/><rect class="eye" x="172" y="141" width="20" height="34" rx="10"/><rect class="eye" x="210" y="141" width="20" height="34" rx="10"/><rect class="eye" x="170" y="206" width="36" height="7" rx="3.5"/></svg>';
+const BOT_BULB = '<svg class="mbot" viewBox="55 22 260 265" aria-hidden="true"><g class="bulb"><circle cx="185" cy="46" r="17" fill="currentColor"/><rect x="174" y="52" width="22" height="30" rx="11" fill="currentColor"/></g><path d="M110 140 L92 200" stroke="currentColor" stroke-width="28" stroke-linecap="round" fill="none"/><path d="M262 140 L278 205" stroke="currentColor" stroke-width="28" stroke-linecap="round" fill="none"/><circle cx="185" cy="178" r="92" fill="currentColor"/><rect x="123" y="228" width="44" height="56" rx="22" fill="currentColor"/><rect x="205" y="228" width="44" height="56" rx="22" fill="currentColor"/><rect class="eye" x="146" y="140" width="21" height="46" rx="10.5"/><rect class="eye" x="203" y="140" width="21" height="46" rx="10.5"/></svg>';
 function workRowHTML(s, active) {
-  return '<span class="ic">' + icon(active ? "dashed" : (ICONS[s.ic] ? s.ic : "check")) + '</span><span class="work-label">' + esc(s.t) + '</span>';
+  const ic = active ? (s.ic === "bulb" ? BOT_BULB : BOT_PLAIN) : icon(ICONS[s.ic] ? s.ic : "check");
+  return '<span class="ic">' + ic + '</span><span class="work-label">' + esc(s.t) + '</span>';
 }
 function startThinking(steps) {
   const t0 = performance.now();
@@ -915,20 +1101,129 @@ function buildMenu() {
   });
 }
 function syncModel(v) { selectedModel = v; $("modelLabel").textContent = MODELS.find(m => m[0] === v)[1]; buildMenu(); }
-function toggleMenu(e) { e.stopPropagation(); $("menu").classList.toggle("open"); }
-document.addEventListener("click", () => $("menu").classList.remove("open"));
-function updateSend() { $("send").classList.toggle("ready", !!$("input").value.trim() || !!imageData); }
+function placeDrop(el) {
+  el.classList.remove("up");
+  if (el.getBoundingClientRect().bottom > innerHeight - 8) el.classList.add("up");
+}
+function toggleMenu(e) { e.stopPropagation(); closePlus(); const m = $("menu"); if (m.classList.toggle("open")) placeDrop(m); }
+document.addEventListener("click", () => { $("menu").classList.remove("open"); closePlus(); });
+function updateSend() { $("send").classList.toggle("ready", !!$("input").value.trim() || !!imageData || !!attachData); }
 function resizeInput(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 160) + "px"; updateSend(); }
 function handleKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
-function selectImage(e) {
-  const f = e.target.files[0]; if (!f) return;
-  if (!f.type.startsWith("image/")) return toast("Please select an image");
-  if (f.size > 4 * 1024 * 1024) return toast("Please choose an image under 4 MB");
-  const r = new FileReader();
-  r.onload = () => { imageData = r.result; $("previewImage").src = imageData; $("previewName").textContent = f.name; $("preview").style.display = "flex"; updateSend(); };
-  r.readAsDataURL(f);
+let attachData = null;
+function setImage(dataUrl, name) {
+  attachData = null; imageData = dataUrl;
+  const im = $("previewImage"); im.style.display = ""; im.src = dataUrl;
+  $("previewName").textContent = name; $("preview").style.display = "flex"; updateSend();
 }
-function removeImage() { imageData = null; $("file").value = ""; $("preview").style.display = "none"; updateSend(); }
+function selectAttachment(e) {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const isText = !f.type.startsWith("image/") && (f.type.startsWith("text/") || /\.(txt|md|csv|json|js|ts|jsx|tsx|py|html|css|xml|ya?ml|log|sql|java|c|cpp|cs|go|rs|php|rb|sh|ini|toml)$/i.test(f.name) || f.type === "application/json");
+  if (f.type.startsWith("image/")) {
+    if (f.size > 4 * 1024 * 1024) return toast("Please choose an image under 4 MB");
+    const r = new FileReader(); r.onload = () => setImage(r.result, f.name); r.readAsDataURL(f);
+  } else if (isText) {
+    if (f.size > 500 * 1024) return toast("Please choose a text file under 500 KB");
+    const r = new FileReader();
+    r.onload = () => {
+      const t = String(r.result || "");
+      if (t.includes("\u0000")) return toast("That file isn't plain text");
+      imageData = null; $("file").value = "";
+      attachData = { name: f.name, text: t.length > 30000 ? t.slice(0, 30000) + "\n…[file truncated]" : t };
+      const im = $("previewImage"); im.removeAttribute("src"); im.style.display = "none";
+      $("previewName").textContent = "📄 " + f.name; $("preview").style.display = "flex"; updateSend();
+    };
+    r.readAsText(f);
+  } else toast("Mini can read images and text files (txt, md, csv, json, code).");
+}
+function parseChatFile(raw, fileName) {
+  const out = [];
+  const clean = list => (Array.isArray(list) ? list : []).filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
+    .map(m => { const o = { role: m.role, content: m.content }; if (m.image && typeof m.image === "string") o.image = m.image; if (m.attach && m.attach.text) o.attach = m.attach; return o; });
+  try {
+    const data = JSON.parse(raw), arr = Array.isArray(data) ? data : [data];
+    arr.forEach(c => { const msgs = clean(c && c.messages); if (msgs.length) out.push({ title: String(c.title || "Imported chat").slice(0, 60), messages: msgs }); });
+  } catch (err) {
+    const parts = raw.replace(/\r/g, "").split(/\n\n(?=(?:You|Mini): )/).map(x => x.trim()).filter(x => /^(You|Mini): /.test(x));
+    const msgs = parts.map(x => ({ role: x.startsWith("You: ") ? "user" : "assistant", content: x.replace(/^(You|Mini): /, "") }));
+    if (msgs.length) out.push({ title: String(fileName || "Imported chat").replace(/\.[^.]+$/, "").slice(0, 60), messages: msgs });
+  }
+  return out;
+}
+function addChatToCurrent(found) {
+  if (busy) return toast("Wait for Mini to finish first");
+  if (!currentChat()) {
+    currentId = String(Date.now());
+    const c = { id: currentId, title: found.title, titleAuto: false, messages: [] };
+    if (currentProject) c.projectId = currentProject;
+    if (incognito) c.temp = true;
+    chats.push(c);
+  }
+  const chat = currentChat();
+  let msgs = found.messages.map((m, i) => Object.assign({}, m, { imported: true }));
+  const existing = userQuestionCount(chat); let dropped = 0;
+  while (msgs.length && existing + msgs.filter(m => m.role === "user").length >= 50) { msgs.shift(); dropped++; }
+  while (msgs.length && msgs[0].role === "assistant" && dropped) { msgs.shift(); dropped++; }
+  if (!msgs.length) return toast("That chat is too long to add (50 question limit)");
+  msgs[0].importedFrom = found.title;
+  chat.messages = msgs.concat(chat.messages);
+  save(); renderChat(); renderHistory(); closeMobileSidebar();
+  toast(dropped ? "Added the last " + msgs.length + " messages from \"" + found.title + "\"" : "Added \"" + found.title + "\" to this chat");
+}
+function uploadChatIntoCurrent(e) {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (f.size > 8 * 1024 * 1024) return toast("Please choose a chat file under 8 MB");
+  const r = new FileReader();
+  r.onload = () => {
+    const found = parseChatFile(String(r.result || ""), f.name);
+    if (!found.length) return toast("Couldn't find a chat in that file");
+    if (found.length === 1) return addChatToCurrent(found[0]);
+    openModal((c, done) => {
+      c.innerHTML = "<h2>Which chat?</h2><p>This file has " + found.length + " chats. Pick one to add to this chat.</p>";
+      const box = document.createElement("div"); box.className = "list";
+      found.forEach(x => {
+        const b = document.createElement("button");
+        b.innerHTML = '<span style="min-width:0"><span class="lbl" style="display:block">' + esc(x.title) + '</span><small>' + x.messages.length + ' messages</small></span>';
+        b.onclick = () => { done(); addChatToCurrent(x); };
+        box.appendChild(b);
+      });
+      c.appendChild(box);
+    }, true);
+  };
+  r.readAsText(f);
+}
+function togglePlus(e) {
+  e.stopPropagation(); $("menu").classList.remove("open");
+  const open = $("plusMenu").classList.toggle("open"); $("plusBtn").classList.toggle("open", open);
+  if (open) placeDrop($("plusMenu"));
+}
+function closePlus() { $("plusMenu").classList.remove("open"); $("plusBtn").classList.remove("open"); }
+function plusPick(kind) {
+  closePlus();
+  if (kind === "file") $("file").click();
+  else if (kind === "chat") $("chatUp").click();
+  else openCamera();
+}
+async function openCamera() {
+  if (window.matchMedia && matchMedia("(pointer:coarse)").matches) { $("cam").click(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast("The camera isn't available in this browser");
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+  catch (err) { return toast("Couldn't open the camera. Check your browser's camera permission."); }
+  openModal((c, done) => {
+    c.innerHTML = '<h2>Take a photo</h2><video id="camV" autoplay playsinline muted style="width:100%;border-radius:12px;background:#000;margin-top:10px"></video><div class="row"><button data-x="0">Cancel</button><button class="primary" id="camShot">Take photo</button></div>';
+    const v = c.querySelector("#camV"); v.srcObject = stream;
+    c.querySelector('[data-x="0"]').onclick = () => done();
+    c.querySelector("#camShot").onclick = () => {
+      if (!v.videoWidth) return toast("The camera is still starting…");
+      const k = Math.min(1, 1280 / v.videoWidth), cv = document.createElement("canvas");
+      cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
+      cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
+      done(); setImage(cv.toDataURL("image/jpeg", 0.85), "Photo.jpg");
+    };
+  }).then(() => stream.getTracks().forEach(t => t.stop()));
+}
+function removeImage() { imageData = null; attachData = null; $("file").value = ""; $("preview").style.display = "none"; $("previewImage").style.display = ""; updateSend(); }
 
 let recog = null;
 function toggleMic() {
@@ -944,7 +1239,7 @@ function toggleMic() {
 async function sendMessage() {
   if (busy) return;
   const input = $("input"), message = input.value.trim();
-  if (!message && !imageData) return;
+  if (!message && !imageData && !attachData) return;
   if (userQuestionCount(currentChat()) >= 50) { toast("This chat has reached 50 questions. Use Continue in a new chat."); renderChat(); return; }
   input.value = ""; input.style.height = "auto";
   await ask(message); input.focus();
@@ -960,6 +1255,8 @@ function systemPrompt(chat, model = selectedModel) {
     "Use a friendly natural voice with occasional fitting enthusiasm, such as 'Yes!' or 'Absolutely!' when it feels genuine. Do not overdo emojis or exclamation marks.",
     "When explaining a plan or recommendation, start with a clear, positive acknowledgement, then explain the useful next steps.",
     "Use clear Markdown formatting: short paragraphs, descriptive bold headings when useful, and bullet lists for features or steps. Make answers easy to scan.",
+    "CODE RULE: ALWAYS put any code, commands, file contents, HTML, CSS, JavaScript, SQL, JSON or terminal lines inside a fenced Markdown code block (three backticks plus the language name). Never write code as plain text outside a code block. Single backticks are only for short inline names like a function or file name.",
+    "HIGHLIGHT RULE: Wrap the main and most important words in **double asterisks**, such as the key answer, key terms, important numbers and the main takeaway. They are shown in blue. Use it for 1 to 3 short phrases per paragraph, never whole sentences, and do not bold everything.",
     "Understand the user's message and conversation history. Respond to the latest message naturally and maintain context.",
     "Answer directly, with enough detail to be genuinely useful. Keep simple answers concise and expand when the task needs it.",
     "Ask only one useful follow-up question when information is genuinely needed. Do not force a question at the end of every answer or repeat the same follow-up.",
@@ -1095,6 +1392,7 @@ function downloadCode() {
   const url = URL.createObjectURL(blob); const a = document.createElement("a");
   a.href = url; a.download = "mini-code." + ext; a.click(); URL.revokeObjectURL(url);
 }
+const apiText = m => (m.content || "") + (m.attach ? "\n\n[Attached file: " + m.attach.name + "]\n" + m.attach.text : "");
 async function ask(message) {
   if (busy) return "";
   if (!currentId) {
@@ -1109,11 +1407,13 @@ async function ask(message) {
   if (userQuestionCount(chat) >= 50) { renderChat(); toast("This chat has reached 50 questions. Continue in a new chat."); return ""; }
   const requestModel = selectedModel === "coding" || isCodingRequest(message) ? "coding" : selectedModel;
   const hasImg = !!imageData, label = MODELS.find(m => m[0] === selectedModel)[1];
-  chat.messages.push({ role: "user", content: message || "What is in this image?", image: imageData });
+  chat.messages.push({ role: "user", content: message || (attachData ? "Here is a file. Summarize it and tell me what it contains." : "What is in this image?"), image: imageData, attach: attachData });
   removeImage(); renderChat(); renderHistory();
 
   const steps = [{ ic: "file", t: "Read your message" }];
   if (hasImg) steps.push({ ic: "image", t: "Viewed 1 image" });
+  const lastUser = chat.messages[chat.messages.length - 1];
+  if (lastUser && lastUser.attach) steps.push({ ic: "file", t: "Read " + lastUser.attach.name });
   if (chat.messages.length > 2) steps.push({ ic: "list", t: "Read " + (chat.messages.length - 1) + " earlier messages" });
   if (requestModel === "coding") steps.push({ ic: "code", t: "Planned the code" });
   steps.push({ ic: "bulb", t: "Thinking it through" }, { ic: "edit", t: "Writing the answer" });
@@ -1124,11 +1424,13 @@ async function ask(message) {
   try {
     // Fast mode sends only the latest 12 messages to reduce input processing time.
     // The full conversation stays saved locally in Mini.
-    const recentMessages = requestModel === "fast" ? chat.messages.slice(-12) : chat.messages;
+    const recentMessages = requestModel === "fast"
+      ? chat.messages.slice(0, Math.max(0, chat.messages.length - 12)).filter(m => m.imported).slice(-30).concat(chat.messages.slice(-12))
+      : chat.messages;
     const messages = [{ role: "system", content: systemPrompt(chat, requestModel) }].concat(chat.carryContext ? [{ role: "system", content: chat.carryContext }] : []).concat(recentMessages.map(m =>
       m.role === "user" && m.image
-        ? { role: "user", content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: m.image } }] }
-        : { role: m.role, content: m.content }));
+        ? { role: "user", content: [{ type: "text", text: apiText(m) }, { type: "image_url", image_url: { url: m.image } }] }
+        : { role: m.role, content: apiText(m) }));
     const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, model: requestModel, stream: true }) });
     const ctype = res.headers.get("content-type") || "";
     if (res.ok && ctype.includes("text/event-stream") && res.body) {
@@ -1197,6 +1499,103 @@ async function ask(message) {
 
 return reply;
 }
+
+/* ---------- ask about highlighted text ---------- */
+let askState = null;
+const askPop = document.createElement("div");
+askPop.id = "askPop";
+askPop.innerHTML = '<div class="ap-head"><span>Ask about this</span><button class="ap-x" id="apX" aria-label="Close">×</button></div><div class="ap-quote" id="apQuote"></div><div class="ap-body" id="apBody"></div><div class="ap-chips" id="apChips"><button data-q="Explain this simply">Explain</button><button data-q="Why does this matter?">Why it matters</button><button data-q="Give me an example">Example</button></div><div class="ap-row"><input id="apInput" placeholder="Ask Mini about this…" autocomplete="off"><button id="apSend" aria-label="Send">↑</button></div>';
+document.body.appendChild(askPop);
+
+function placeAskPop() {
+  if (!askState) return;
+  const r = askState.range.getBoundingClientRect(), rects = askState.range.getClientRects();
+  const end = rects.length ? rects[rects.length - 1] : r;
+  const w = askPop.offsetWidth, h = askPop.offsetHeight, vw = innerWidth, vh = innerHeight, gap = 12;
+  let left, top;
+  if (end.right + gap + w <= vw - 8) { left = end.right + gap; top = end.top - 8; }
+  else if (r.left - gap - w >= 8) { left = r.left - gap - w; top = end.top - 8; }
+  else { left = Math.min(Math.max(8, r.left), vw - w - 8); top = end.bottom + gap; }
+  top = Math.max(8, Math.min(top, vh - h - 8));
+  askPop.style.left = left + "px"; askPop.style.top = top + "px";
+}
+function hideAskPop() {
+  askPop.style.display = "none"; askState = null;
+  if (window.CSS && CSS.highlights) CSS.highlights.delete("ask");
+}
+function showAskPop(text, range, context) {
+  askState = { text, range: range.cloneRange(), context, history: [], busy: false };
+  $("apQuote").textContent = text;
+  const body = $("apBody"); body.innerHTML = ""; body.style.display = "none";
+  $("apChips").style.display = ""; $("apInput").value = "";
+  askPop.style.display = "flex";
+  if (window.CSS && CSS.highlights && window.Highlight) CSS.highlights.set("ask", new Highlight(askState.range));
+  placeAskPop();
+  if (matchMedia("(pointer:fine)").matches) $("apInput").focus({ preventScroll: true });
+}
+let lastTouch = false, selTimer = null;
+function checkSelection() {
+  const sel = getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  const text = sel.toString().trim();
+  if (text.length < 2) return;
+  const el = n => n && (n.nodeType === 1 ? n : n.parentElement);
+  const ba = el(sel.anchorNode) && el(sel.anchorNode).closest("#chat .message.assistant .bubble");
+  const bb = el(sel.focusNode) && el(sel.focusNode).closest("#chat .message.assistant .bubble");
+  if (!ba || ba !== bb) return;
+  const wrap = ba.closest(".message"), idx = [...$("chat").querySelectorAll(".message")].indexOf(wrap);
+  const ch = currentChat(), msg = ch && ch.messages[idx];
+  showAskPop(text.slice(0, 600), sel.getRangeAt(0), msg ? msg.content : ba.innerText);
+}
+document.addEventListener("mouseup", e => { if (askPop.contains(e.target)) return; setTimeout(checkSelection, 10); });
+document.addEventListener("touchstart", () => { lastTouch = true; }, { passive: true });
+document.addEventListener("mousedown", e => { lastTouch = false; if (!askPop.contains(e.target)) hideAskPop(); });
+document.addEventListener("selectionchange", () => {
+  if (!lastTouch) return;
+  clearTimeout(selTimer); selTimer = setTimeout(() => { if (!askPop.contains(document.activeElement)) checkSelection(); }, 450);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && askState) hideAskPop(); });
+$("stage").addEventListener("scroll", placeAskPop, { passive: true });
+addEventListener("resize", placeAskPop);
+$("apX").onclick = hideAskPop;
+$("apSend").onclick = () => askAbout($("apInput").value);
+$("apInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); askAbout($("apInput").value); } });
+$("apChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) askAbout(b.dataset.q); });
+
+async function askAbout(q) {
+  q = String(q || "").trim();
+  const st = askState;
+  if (!st || st.busy || !q) return;
+  st.busy = true;
+  const body = $("apBody"); body.style.display = "flex"; $("apChips").style.display = "none"; $("apInput").value = "";
+  const qEl = document.createElement("div"); qEl.className = "ap-q"; qEl.textContent = q; body.appendChild(qEl);
+  const think = document.createElement("div"); think.className = "pop-think"; think.innerHTML = BOT_PLAIN + "<span>Thinking…</span>"; body.appendChild(think);
+  body.scrollTop = body.scrollHeight; placeAskPop();
+  st.history.push({ role: "user", content: q });
+  const sys = "You are Mini, a friendly helpful AI. The user highlighted part of a message and is asking about it in a small side window. Answer their question about the highlighted text directly and concisely (usually under 120 words). Wrap the most important words in **double asterisks**. Put any code in fenced code blocks.\n\nHighlighted text: \"" + st.text + "\"\n\nFull message it came from:\n" + String(st.context || "").slice(0, 6000);
+  let reply = "", failed = false;
+  try {
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "system", content: sys }].concat(st.history), model: "fast", stream: false }) });
+    if ((res.headers.get("content-type") || "").includes("text/event-stream")) {
+      const raw = await res.text();
+      reply = raw.split("\n").filter(l => l.trim().startsWith("data:")).map(l => { try { const j = JSON.parse(l.trim().slice(5)); return j.choices?.[0]?.delta?.content ?? (typeof j.delta === "string" ? j.delta : ""); } catch (e) { return ""; } }).join("");
+    } else {
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || "Request failed.");
+      reply = data.reply || "";
+    }
+    if (!reply.trim()) throw new Error("Empty response");
+  } catch (err) { failed = true; reply = "Couldn't get an answer: " + (err.message || err); }
+  if (askState !== st) return;
+  think.remove();
+  const a = document.createElement("div"); a.className = "ap-a pop-ans"; a.innerHTML = fmt(reply, failed); body.appendChild(a);
+  if (failed) st.history.pop(); else st.history.push({ role: "assistant", content: reply });
+  st.busy = false;
+  body.scrollTop = body.scrollHeight; placeAskPop();
+  $("apInput").placeholder = "Ask a follow-up…";
+  if (matchMedia("(pointer:fine)").matches) $("apInput").focus({ preventScroll: true });
+}
+
 /* ---------- hands-free voice ---------- */
 const voice = { on: false, rec: null };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1248,6 +1647,149 @@ function toggleSidebar() {
   if (window.innerWidth <= 760) s.classList.toggle("open"); else s.classList.toggle("collapsed");
 }
 
+
+/* ---------- sidebar features ---------- */
+let secClosed = safeLoad("mini_secs", {});
+if (!secClosed || typeof secClosed !== "object" || Array.isArray(secClosed)) secClosed = {};
+function applySecs() { document.querySelectorAll(".sec[data-sec]").forEach(x => x.classList.toggle("closed", !!secClosed[x.dataset.sec])); }
+document.querySelectorAll(".sec .tog").forEach(l => l.onclick = () => {
+  const k = l.parentElement.dataset.sec; secClosed[k] = !secClosed[k];
+  try { localStorage.setItem("mini_secs", JSON.stringify(secClosed)); } catch (e) {}
+  applySecs();
+});
+function goCoding() { syncModel("coding"); closeMobileSidebar(); toast("Coding mode is on"); $("input").focus(); }
+
+const PROMPT_IDEAS = [
+  ["Write", ["Write a polite email asking for a deadline extension", "Write a short bedtime story about a brave little robot", "Rewrite this so it sounds more professional: "]],
+  ["Learn", ["Explain how black holes work like I'm 12", "Teach me the basics of a new language in 10 minutes", "Quiz me on world capitals, one question at a time"]],
+  ["Code", ["Build a simple to-do app in one HTML file", "Explain this code line by line: ", "Find the bug in this code: "]],
+  ["Plan", ["Plan a 3-day trip to Tokyo on a budget", "Make a beginner weekly workout plan", "Help me build a study schedule for exams"]],
+  ["Think", ["Give me 10 creative business ideas", "Pros and cons of working from home", "Help me make a hard decision"]]
+];
+function openPrompts() {
+  openModal((c, done) => {
+    c.innerHTML = '<h2>Prompt ideas</h2><p>Tap one to drop it into the message box.</p>';
+    PROMPT_IDEAS.forEach(([g, list], gi) => {
+      c.insertAdjacentHTML("beforeend", '<div class="pgroup">' + esc(g) + '</div>');
+      const box = document.createElement("div"); box.className = "list";
+      list.forEach((t, ti) => {
+        const b = document.createElement("button"); b.textContent = t;
+        b.onclick = () => { done(); closeMobileSidebar(); const i = $("input"); i.value = t; i.dispatchEvent(new Event("input")); i.focus(); i.setSelectionRange(t.length, t.length); };
+        box.appendChild(b);
+      });
+      c.appendChild(box);
+    });
+  }, true);
+}
+function openShortcuts() {
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform), mod = mac ? "⌘" : "Ctrl";
+  const rows = [[mod + " K", "Search chats"], [mod + " B", "Show or hide the sidebar"], ["Alt N", "Start a new chat"], ["Enter", "Send your message"], ["Shift Enter", "New line in your message"], ["Select AI text", "Ask Mini about it"], ["Esc", "Close windows"]];
+  openModal(c => {
+    c.innerHTML = '<h2>Shortcuts</h2>' + rows.map(r => '<div class="scrow"><span>' + esc(r[1]) + '</span><kbd>' + esc(r[0]) + '</kbd></div>').join("");
+  });
+}
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b") { e.preventDefault(); toggleSidebar(); }
+  else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "n") { e.preventDefault(); newChat(); }
+  else if (e.key === "Escape") { closeMobileSidebar(); closePlus(); }
+});
+
+/* ---------- accounts (saved in this browser only) ---------- */
+const accountsLoad = () => { try { const a = JSON.parse(localStorage.getItem("mini_accounts")); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const accountsSave = a => localStorage.setItem("mini_accounts", JSON.stringify(a));
+const currentAccount = () => session ? accountsLoad().find(a => a.email === session) || null : null;
+async function hashPw(pw, salt) {
+  if (window.crypto && crypto.subtle) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: 100000, hash: "SHA-256" }, key, 256);
+    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h = 5381; const str = salt + pw;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return "x" + (h >>> 0).toString(16);
+}
+function randSalt() {
+  if (window.crypto && crypto.getRandomValues) return [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+  return String(Math.random()).slice(2) + Date.now();
+}
+function renderUser() {
+  const a = currentAccount();
+  $("userName").textContent = a ? a.name : (settings.name || "Guest");
+  document.querySelector("#userBtn .avatar").textContent = a ? (a.name.trim()[0] || "?").toUpperCase() : "";
+  $("authBox").style.display = a ? "none" : "flex";
+  $("userBtn").title = a ? a.email : "Settings";
+  $("userBtn").onclick = a ? openAccount : openSettings;
+}
+function openAuth(mode) {
+  openModal((c, done) => {
+    const up = mode === "up";
+    c.innerHTML = '<h2>' + (up ? "Create your account" : "Welcome back") + '</h2><p>' + (up ? "Sign up to keep your chats, projects and settings under your own account." : "Sign in to open your chats.") + '</p>' +
+      (up ? '<label>Name</label><input id="au-n" autocomplete="name" placeholder="Your name">' : '') +
+      '<label>Email</label><input id="au-e" type="email" autocomplete="email" placeholder="you@example.com">' +
+      '<label>Password</label><input id="au-p" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" placeholder="' + (up ? "At least 6 characters" : "Your password") + '">' +
+      (up ? '<label>Confirm password</label><input id="au-c" type="password" autocomplete="new-password">' : '') +
+      '<div class="auth-err" id="au-err"></div><div class="row"><button data-x="0">Cancel</button><button class="primary" id="au-go">' + (up ? "Sign up" : "Sign in") + '</button></div>' +
+      '<div class="auth-switch">' + (up ? 'Already have an account? <a id="au-sw">Sign in</a>' : 'New here? <a id="au-sw">Create an account</a>') + '</div>' +
+      '<div class="auth-note">Accounts are saved in this browser only, so they will not sync to other devices.</div>';
+    const q = id => c.querySelector(id), err = m => { q("#au-err").textContent = m; };
+    let working = false;
+    const submit = async () => {
+      if (working) return;
+      const email = q("#au-e").value.trim().toLowerCase(), pw = q("#au-p").value, list = accountsLoad();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err("Enter a valid email address.");
+      working = true; q("#au-go").disabled = true;
+      try {
+        if (up) {
+          const name = q("#au-n").value.trim();
+          if (!name) return err("Enter your name.");
+          if (pw.length < 6) return err("Password must be at least 6 characters.");
+          if (pw !== q("#au-c").value) return err("Passwords don't match.");
+          if (list.some(a => a.email === email)) return err("That email already has an account. Try signing in.");
+          const salt = randSalt();
+          list.push({ email, name: name.slice(0, 30), salt, hash: await hashPw(pw, salt), created: Date.now() });
+          accountsSave(list);
+          // bring the chats you already have into the new account
+          const pre = "mini_u_" + email + "_";
+          localStorage.setItem(pre + "chats", JSON.stringify(chats.filter(x => !x.temp)));
+          localStorage.setItem(pre + "projects", JSON.stringify(projects));
+          localStorage.setItem(pre + "bots", JSON.stringify(bots));
+          localStorage.setItem(pre + "settings", JSON.stringify(Object.assign({}, settings, { name: name.slice(0, 30) })));
+          localStorage.setItem("mini_session", email);
+          location.reload();
+        } else {
+          const a = list.find(x => x.email === email);
+          if (!a || a.hash !== await hashPw(pw, a.salt)) return err("Wrong email or password.");
+          localStorage.setItem("mini_session", email);
+          location.reload();
+        }
+      } finally { working = false; const g = q("#au-go"); if (g) g.disabled = false; }
+    };
+    q('[data-x="0"]').onclick = () => done();
+    q("#au-go").onclick = submit;
+    c.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") submit(); }));
+    q("#au-sw").onclick = () => { done(); setTimeout(() => openAuth(up ? "in" : "up"), 60); };
+  });
+}
+function openAccount() {
+  const a = currentAccount(); if (!a) return openSettings();
+  openModal((c, done) => {
+    c.innerHTML = '<div class="acct-head"><div class="avatar big">' + esc((a.name.trim()[0] || "?").toUpperCase()) + '</div><div><b>' + esc(a.name) + '</b><small>' + esc(a.email) + '</small></div></div>' +
+      '<div class="list"><button data-a="set"><span class="ic" data-i="user"></span>Settings</button><button data-a="exp"><span class="ic" data-i="download"></span>Export all chats</button><button data-a="out"><span class="ic" data-i="logout"></span>Sign out</button><button data-a="del" class="red"><span class="ic" data-i="trash"></span>Delete account</button></div>';
+    c.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
+      const act = b.dataset.a; done();
+      if (act === "set") openSettings();
+      else if (act === "exp") exportChats();
+      else if (act === "out") { localStorage.removeItem("mini_session"); location.reload(); }
+      else if (await confirmBox("Delete your account?", "This removes the account and all of its chats from this browser.")) {
+        accountsSave(accountsLoad().filter(x => x.email !== a.email));
+        Object.keys(localStorage).filter(k => k.startsWith("mini_u_" + a.email + "_")).forEach(k => localStorage.removeItem(k));
+        localStorage.removeItem("mini_session"); location.reload();
+      }
+    });
+  });
+}
+
 /* ---------- init ---------- */
 hydrate();
 let migratedTitles = false;
@@ -1262,7 +1804,7 @@ chats.forEach(ch => {
 });
 if (migratedTitles) save();
 $("userName").textContent = settings.name;
-syncModel("fast"); renderBots(); renderProjects(); renderHistory(); renderChat(); updateCtx();
+syncModel("fast"); renderUser(); applySecs(); renderBots(); renderProjects(); renderHistory(); renderChat(); updateCtx();
 </script>
 </body>
 </html>
