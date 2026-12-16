@@ -209,25 +209,6 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .scrow:last-child{border-bottom:0}
 .scrow kbd{font:12px ui-monospace,Menlo,Consolas,monospace;color:#ccc;background:#2c2c2c;border:1px solid #3a3a3a;border-radius:6px;padding:2px 7px}
 
-/* Social feed */
-.social-intro{color:#999;font-size:13px;line-height:1.5;margin:0 0 16px}
-.social-compose{display:flex;flex-direction:column;gap:9px;padding:13px;border:1px solid #383838;border-radius:15px;background:#1b1b1b;margin:14px 0 18px}
-.social-compose textarea{width:100%;min-height:76px;max-height:160px;resize:vertical;background:transparent;color:#eee;border:0;outline:0;font:14px/1.5 Inter,sans-serif}
-.social-compose textarea::placeholder{color:#777}
-.social-compose-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#777;font-size:11px}
-.social-post-btn{background:#f1f1f1;color:#111;border-radius:18px;padding:8px 15px;font-size:12px;font-weight:600}
-.social-post{padding:15px 2px;border-bottom:1px solid #343434}
-.social-post:last-child{border-bottom:0}
-.social-post-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
-.social-post-avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#34465b;color:#dceaff;font-size:12px;font-weight:600;flex-shrink:0}
-.social-post-author{font-size:13px;font-weight:600;color:#eee}
-.social-post-time{font-size:11px;color:#777;margin-top:2px}
-.social-post-body{font-size:14px;line-height:1.6;color:#ddd;white-space:pre-wrap;overflow-wrap:anywhere}
-.social-like{margin-top:11px;color:#aaa;font-size:12px;padding:5px 8px;border-radius:8px}
-.social-like:hover{background:#303030}
-.social-like.liked{color:#ff7b91}
-.social-empty{padding:25px 8px;text-align:center;color:#888;font-size:13px;line-height:1.6}
-
 /* Ask about highlighted text */
 ::highlight(ask){background:rgba(47,124,246,.45);color:#fff}
 #askPop{position:fixed;z-index:70;width:310px;max-width:calc(100vw - 16px);display:none;flex-direction:column;gap:8px;background:#222;border:1px solid #3a3a3a;border-radius:16px;padding:10px;box-shadow:0 12px 40px #000a;animation:miniAppear .18s ease both;font-size:13.5px;color:var(--text)}
@@ -422,7 +403,6 @@ textarea::placeholder{color:#7d7d7d}
       <button class="nav-item" onclick="openSearch()"><span class="ic" data-i="search"></span>Search chats<kbd>Ctrl K</kbd></button>
       <button class="nav-item" onclick="openLibrary()"><span class="ic" data-i="library"></span>Library</button>
       <button class="nav-item" onclick="goCoding()"><span class="ic" data-i="code"></span>Coding mode</button>
-      <button class="nav-item" onclick="openSocial()"><span aria-hidden="true" style="font-size:16px;width:16px;text-align:center">✦</span>Social</button>
       <div class="sec" data-sec="starred" id="sec-starred" hidden><div class="side-label tog">Starred</div><div class="sec-body" id="starred"></div></div>
       <div class="sec" data-sec="projects"><div class="side-label tog">Projects</div><div class="sec-body"><div id="projects"></div><button class="nav-item green" onclick="newProject()"><span class="ic" data-i="plus"></span>New Project</button></div></div>
       <div class="sec" data-sec="chats"><div class="side-label tog">Chats</div><div class="sec-body" id="history"></div></div>
@@ -549,10 +529,9 @@ async function installMini() {
   miniInstallPrompt = null;
   $("installBtn").hidden = true;
 }
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
-  if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
-}
+// Leave browser caches and service-worker registrations alone.
+ // Clearing them on every page load can make the app repeatedly reload assets. 
+
 const API = "https://miniai.finnthefishnz.workers.dev";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -648,10 +627,19 @@ if (typeof settings.instructions !== "string") settings.instructions = "";
 let currentId = null, currentProject = null, currentBot = null;
 let selectedModel = "fast", imageData = null, busy = false, incognito = false, wasEmpty = false;
 
-const save = () => localStorage.setItem(SK("chats"), JSON.stringify(chats.filter(c => !c.temp)));
-const saveProjects = () => localStorage.setItem(SK("projects"), JSON.stringify(projects));
-const saveBots = () => localStorage.setItem(SK("bots"), JSON.stringify(bots));
-const saveSettings = () => localStorage.setItem(SK("settings"), JSON.stringify(settings));
+function safeSave(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    console.warn("Mini could not save local data:", error);
+    return false;
+  }
+}
+const save = () => safeSave(SK("chats"), chats.filter(c => !c.temp));
+const saveProjects = () => safeSave(SK("projects"), projects);
+const saveBots = () => safeSave(SK("bots"), bots);
+const saveSettings = () => safeSave(SK("settings"), settings);
 const currentChat = () => chats.find(c => c.id === currentId);
 const closeMobileSidebar = () => $("sidebar").classList.remove("open");
 
@@ -1525,6 +1513,8 @@ async function ask(message) {
   const stop = startThinking(steps);
   const t0 = performance.now();
   let reply = "", ms = 0, live = null;
+  const requestController = new AbortController();
+  const requestTimeout = setTimeout(() => requestController.abort(), 90000);
   try {
     // Fast mode sends only the latest 12 messages to reduce input processing time.
     // The full conversation stays saved locally in Mini.
@@ -1535,7 +1525,7 @@ async function ask(message) {
       m.role === "user" && m.image
         ? { role: "user", content: [{ type: "text", text: apiText(m) }, { type: "image_url", image_url: { url: m.image } }] }
         : { role: m.role, content: apiText(m) }));
-    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, model: requestModel, stream: true }) });
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, model: requestModel, stream: true }), signal: requestController.signal });
     const ctype = res.headers.get("content-type") || "";
     if (res.ok && ctype.includes("text/event-stream") && res.body) {
       // Real streaming: show the answer as it is written
@@ -1585,7 +1575,9 @@ async function ask(message) {
     live.content += "\n\n(Connection interrupted.)";
     reply = live.content;
   } else {
-    reply = "MINI ERROR: " + (err.message || String(err));
+    reply = err.name === "AbortError"
+        ? "MINI ERROR: The AI server took too long to respond. Please try again."
+        : "MINI ERROR: " + (err.message || String(err));
 
     chat.messages.push({
       role: "assistant",
@@ -1595,6 +1587,7 @@ async function ask(message) {
     });
   }
 } finally {
+  clearTimeout(requestTimeout);
   stop();
   busy = false;
   $("send").disabled = false;
@@ -1679,8 +1672,10 @@ async function askAbout(q) {
   st.history.push({ role: "user", content: q });
   const sys = "You are Mini, a friendly helpful AI. The user highlighted part of a message and is asking about it in a small side window. Answer their question about the highlighted text directly and concisely (usually under 120 words). Wrap the most important words in **double asterisks**. Put any code in fenced code blocks.\n\nHighlighted text: \"" + st.text + "\"\n\nFull message it came from:\n" + String(st.context || "").slice(0, 6000);
   let reply = "", failed = false;
+  const popController = new AbortController();
+  const popTimeout = setTimeout(() => popController.abort(), 45000);
   try {
-    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "system", content: sys }].concat(st.history), model: "fast", stream: false }) });
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "system", content: sys }].concat(st.history), model: "fast", stream: false }), signal: popController.signal });
     if ((res.headers.get("content-type") || "").includes("text/event-stream")) {
       const raw = await res.text();
       reply = raw.split("\n").filter(l => l.trim().startsWith("data:")).map(l => { try { const j = JSON.parse(l.trim().slice(5)); return j.choices?.[0]?.delta?.content ?? (typeof j.delta === "string" ? j.delta : ""); } catch (e) { return ""; } }).join("");
@@ -1690,7 +1685,12 @@ async function askAbout(q) {
       reply = data.reply || "";
     }
     if (!reply.trim()) throw new Error("Empty response");
-  } catch (err) { failed = true; reply = "Couldn't get an answer: " + (err.message || err); }
+  } catch (err) {
+    failed = true;
+    reply = err.name === "AbortError" ? "The AI server took too long to respond. Please try again." : "Couldn't get an answer: " + (err.message || err);
+  } finally {
+    clearTimeout(popTimeout);
+  }
   if (askState !== st) return;
   think.remove();
   const a = document.createElement("div"); a.className = "ap-a pop-ans"; a.innerHTML = fmt(reply, failed); body.appendChild(a);
@@ -1765,12 +1765,12 @@ function listen() {
 let voiceStreamActive = false, voiceStreamPending = "", voiceStreamCount = 0, voiceStreamWaiters = [];
 function speechText(text) {
   return String(text || "")
-    .replace(/\x60\x60\x60[\\s\\S]*?\x60\x60\x60/g, " ")
-    .replace(/!\\[([^\\]]*)\\]\\([^)]+\\)/g, " ")
-    .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
-    .replace(/https?:\\/\\/\\S+/g, " ")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, " ")
     .replace(/[*_~#>~=]/g, "")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 function britishVoice() {
@@ -1910,61 +1910,6 @@ document.addEventListener("keydown", e => {
   else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "n") { e.preventDefault(); newChat(); }
   else if (e.key === "Escape") { closeMobileSidebar(); closePlus(); }
 });
-
-/* ---------- Social feed (local prototype) ---------- */
-function socialLoad(){
-  try { const items = JSON.parse(localStorage.getItem("mini_social_posts") || "[]"); return Array.isArray(items) ? items : []; }
-  catch(e){ return []; }
-}
-function socialSave(items){
-  try { localStorage.setItem("mini_social_posts", JSON.stringify(items)); }
-  catch(e){ toast("Couldn't save this post in this browser."); }
-}
-function socialTime(stamp){
-  const diff = Math.max(0, Date.now() - stamp);
-  if(diff < 60000) return "Just now";
-  if(diff < 3600000) return Math.floor(diff/60000) + "m ago";
-  if(diff < 86400000) return Math.floor(diff/3600000) + "h ago";
-  return new Date(stamp).toLocaleDateString();
-}
-function renderSocial(c){
-  const posts = socialLoad().sort((a,b) => b.created - a.created);
-  const me = currentAccount();
-  const name = me ? me.name : (settings.name || "Guest");
-  const liked = (() => { try{return JSON.parse(localStorage.getItem("mini_social_likes") || "[]")}catch(e){return []} })();
-  const list = c.querySelector("#socialPosts");
-  if(!list) return;
-  list.innerHTML = posts.length ? posts.map(p => {
-    const isLiked = liked.includes(p.id);
-    return '<article class="social-post"><div class="social-post-head"><div class="social-post-avatar">'+esc((p.author || "?").trim().charAt(0).toUpperCase())+'</div><div><div class="social-post-author">'+esc(p.author || "Someone")+'</div><div class="social-post-time">'+esc(socialTime(p.created))+'</div></div></div><div class="social-post-body">'+esc(p.text)+'</div><button class="social-like '+(isLiked?'liked':'')+'" data-like="'+esc(p.id)+'">'+(isLiked?'♥':'♡')+' '+(Number(p.likes)||0)+' likes</button></article>';
-  }).join("") : '<div class="social-empty">Nothing here yet.<br>Be the first to share something!</div>';
-  list.querySelectorAll("[data-like]").forEach(b => b.onclick = () => {
-    const id = b.dataset.like, all = socialLoad(), item = all.find(p => p.id === id);
-    let likes = (() => { try{return JSON.parse(localStorage.getItem("mini_social_likes") || "[]")}catch(e){return []} })();
-    if(!item) return;
-    if(likes.includes(id)){likes=likes.filter(x=>x!==id);item.likes=Math.max(0,(Number(item.likes)||0)-1);}
-    else {likes.push(id);item.likes=(Number(item.likes)||0)+1;}
-    try{localStorage.setItem("mini_social_likes",JSON.stringify(likes));}catch(e){}
-    socialSave(all); renderSocial(c);
-  });
-}
-function openSocial(){
-  openModal((c, done) => {
-    c.classList.add("wide");
-    c.innerHTML = '<h2>Social</h2><p class="social-intro">Share a thought, update or something interesting with the Mini community.</p><div class="social-compose"><textarea id="socialDraft" maxlength="1000" placeholder="What would you like to share?"></textarea><div class="social-compose-foot"><span>Posts are saved in this browser for now.</span><button class="social-post-btn" id="socialPublish">Post</button></div></div><div id="socialPosts"></div>';
-    renderSocial(c);
-    const draft = c.querySelector("#socialDraft");
-    c.querySelector("#socialPublish").onclick = () => {
-      const text = draft.value.trim();
-      if(!text) return toast("Write something before posting.");
-      const account = currentAccount();
-      const posts = socialLoad();
-      posts.push({id:"p"+Date.now()+Math.random().toString(36).slice(2,7),author:account ? account.name : (settings.name || "Guest"),text:text.slice(0,1000),created:Date.now(),likes:0});
-      socialSave(posts); draft.value=""; renderSocial(c); toast("Post added to your feed.");
-    };
-  });
-  closeMobileSidebar();
-}
 
 /* ---------- accounts (saved in this browser only) ---------- */
 const accountsLoad = () => { try { const a = JSON.parse(localStorage.getItem("mini_accounts")); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
