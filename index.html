@@ -1638,9 +1638,8 @@ async function switchCamera() {
     video.style.transform = cameraFacing === "user" ? "scaleX(-1)" : "none";
     await video.play().catch(() => {});
   } catch (err) {
-    cameraFacing = cameraFacing === "user" ? "user" : "environment";
     toast("A second camera isn't available on this device");
-    if (!cameraStream) await startCamera();
+    await startCamera();
   }
 }
 let cameraLastTap = 0;
