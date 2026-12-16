@@ -355,6 +355,32 @@ textarea::placeholder{color:#7d7d7d}
 .voice .v-end svg{display:block!important;width:18px;height:18px;margin:0!important}
 .voice .voice-camera-card{border:0!important;outline:0!important;box-shadow:none!important}
 
+
+/* Keep the camera preview perfectly circular on small screens */
+@media(max-width:760px){
+  .voice .voice-camera-card{
+    width:156px!important;
+    height:156px!important;
+    min-width:156px!important;
+    min-height:156px!important;
+    aspect-ratio:1/1!important;
+    border:0!important;
+    border-radius:50%!important;
+    overflow:hidden!important;
+    box-shadow:none!important;
+  }
+  .voice .voice-camera-card video,
+  .voice .voice-camera-card .camera-placeholder{
+    width:100%!important;
+    height:100%!important;
+    border-radius:50%!important;
+    object-fit:cover!important;
+  }
+}
+/* Short composer hint fits comfortably on narrow phones */
+#input{min-width:0}
+#input::placeholder{font-size:13px}
+
 </style>
 </head>
 <body>
@@ -420,7 +446,7 @@ textarea::placeholder{color:#7d7d7d}
           <input type="file" id="chatUp" accept=".json,application/json,.txt,text/plain" hidden onchange="uploadChatIntoCurrent(event)">
           <div class="col">
             <div class="preview" id="preview"><img id="previewImage"><span id="previewName"></span><button onclick="removeImage()">✕</button></div>
-            <textarea id="input" rows="1" placeholder="Ask, create images, or build anything..." oninput="resizeInput(this)" onkeydown="handleKey(event)"></textarea>
+            <textarea id="input" rows="1" placeholder="Message Mini..." oninput="resizeInput(this)" onkeydown="handleKey(event)"></textarea>
           </div>
           <div class="right">
             <div class="model-wrap">
