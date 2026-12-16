@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#1b1b1b">
 <meta name="description" content="Mini is your friendly AI assistant.">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./mini-icon.svg" type="image/svg+xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%2245%2045%20280%20280%22%3E%3Crect%20x%3D%2245%22%20y%3D%2245%22%20width%3D%22280%22%20height%3D%22280%22%20rx%3D%2264%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M110%20140L92%20200M262%20140L278%20205%22%20stroke%3D%22%23000%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22185%22%20cy%3D%22178%22%20r%3D%2292%22/%3E%3Crect%20x%3D%22123%22%20y%3D%22228%22%20width%3D%2244%22%20height%3D%2256%22%20rx%3D%2222%22/%3E%3Crect%20x%3D%22205%22%20y%3D%22228%22%20width%3D%2244%22%20height%3D%2256%22%20rx%3D%2222%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Crect%20x%3D%22146%22%20y%3D%22140%22%20width%3D%2221%22%20height%3D%2246%22%20rx%3D%2210.5%22/%3E%3Crect%20x%3D%22203%22%20y%3D%22140%22%20width%3D%2221%22%20height%3D%2246%22%20rx%3D%2210.5%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./mini-icon.svg">
 <title>Mini</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
 <style>
 :root{--panel:#222;--bg:#1b1b1b;--hover:#2a2a2a;--chip:#303030;--text:#ececec;--muted:#8b8b8b;--border:#2e2e2e;--blue:#2f7cf6;--serif:"Source Serif 4","Tiempos Text",Georgia,serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -89,7 +89,7 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .bubble pre{background:#141414;border:0;border-radius:0 0 12px 12px;padding:13px 14px;overflow:auto;margin:0;white-space:pre;max-width:100%;font-size:13px;line-height:1.65}
 .bubble pre code{background:none;padding:0;font-size:13px}
 .code-card{margin:13px 0;border:1px solid #343434;border-radius:13px;overflow:hidden;background:#141414;max-width:100%;font-family:Inter,sans-serif}
-.html-file-card{display:flex;align-items:center;gap:11px;width:min(100%,280px);min-height:66px;margin:12px 0;padding:10px 12px;border:1px solid #383838;border-radius:30px;background:#202020;font-family:Inter,sans-serif;overflow:hidden}
+.html-file-card{display:flex;align-items:center;gap:11px;width:min(100%,360px);min-height:66px;margin:12px 0;padding:10px 12px;border:1px solid #383838;border-radius:30px;background:#202020;font-family:Inter,sans-serif;overflow:hidden}
 .html-file-icon{width:38px;height:38px;flex:0 0 38px;border-radius:13px;display:grid;place-items:center;background:#263b52;color:#9dccff;font-size:10px;font-weight:700;letter-spacing:.02em}
 .html-file-info{flex:1;min-width:0}
 .html-file-name{font-size:13px;font-weight:600;color:#ededed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -388,6 +388,71 @@ textarea::placeholder{color:#7d7d7d}
 #input{min-width:0}
 #input::placeholder{font-size:13px}
 
+
+.html-preview-btn{padding:7px 12px;border-radius:16px;background:#eee;color:#111;font-size:12px;font-weight:600}
+.preview-workspace .preview-workspace-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.preview-workspace .preview-ai-pane{display:none}
+.preview-workspace.chat-on .preview-ai-pane{display:flex}
+.preview-workspace.chat-on .preview-workspace-body{grid-template-columns:320px minmax(0,1fr)}
+.preview-workspace .preview-result-pane{align-items:center}
+.preview-workspace .preview-pane-title{align-self:stretch}
+#previewResult{max-width:100%;margin:0 auto;transition:width .25s}
+.editor-tools button.on{background:#2f7cf6;border-color:#2f7cf6;color:#fff}
+@media(max-width:760px){.preview-workspace.chat-on .preview-workspace-body{grid-template-columns:minmax(0,1fr);grid-template-rows:35% minmax(0,1fr)}.preview-workspace [data-size]{display:none}}
+.main.empty .main.empty:has(.voice.open) body:not(.nobold),body:not(.nobold) *{font-weight:700!important}
+pre,pre *,code,code *,#codeEditor{font-weight:400!important}
+:root{--serif:Inter,-apple-system,"Segoe UI",sans-serif}
+.avatar{background:#4a4f57;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar svg{width:14px;height:14px}
+.modal{background:var(--bg);padding:0;align-items:stretch}
+.modal .card,.modal .card.wide{max-width:none;max-height:none;height:100%;border:0;border-radius:0;background:var(--bg);padding:20px max(20px,calc(50% - 320px)) 48px}
+.page-back{display:block;padding:8px 0;margin-bottom:16px;color:var(--muted)}
+.card h3{font-size:14px;margin:26px 0 6px;color:var(--muted)}
+.card label.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--text)}
+.card .set-row input{width:18px;height:18px}
+.set-row select{background:#222;color:var(--text);border:1px solid #3a3a3a;border-radius:8px;padding:7px}
+#askPop{inset:0!important;width:100%!important;max-width:none;border:0;border-radius:0;background:var(--bg);padding:24px max(16px,calc(50% - 320px))}
+#askPop .ap-body{max-height:none;flex:1}
+.assistant .bubble,.bubble{font-size:var(--fs,16px)}
+.chat,.composer-wrap{max-width:var(--cw,760px)}
+.nosuggest .suggest{display:none!important}
+.noworked .work-done,.noworked .meta{display:none}
+.modal .card.chooser{background:#2f2f2f;display:flex;padding:0;overflow:auto}
+.card.chooser>.page-back{display:none}
+.ch-box{position:relative;width:392px;max-width:100%;height:343px;flex-shrink:0;margin:auto;padding:0 33px 0 30px;font-family:Roboto,Arial,sans-serif;color:#fff}
+body:not(.nobold) .chooser *,.chooser *{font-weight:400!important}
+body:not(.nobold) .chooser .ch-btn,.chooser .ch-btn{font-weight:500!important}
+.ch-x{position:absolute;top:11px;right:15px;width:22px;height:22px;font-size:22px;line-height:22px;padding:0}
+.ch-box h2{position:absolute;top:20px;left:0;right:0;margin:0;font-size:22px;line-height:27px;text-align:center}
+.card .ch-box p{position:absolute;top:61px;left:0;right:0;margin:0;font-size:14px;line-height:18px;text-align:center;color:#fff}
+#ch-list{position:absolute;top:105px;left:30px;right:33px;max-height:70px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.ch-row{display:flex;flex-shrink:0;align-items:center;height:70px;border:1px solid #505050;border-radius:22px;padding-right:15px}
+.ch-pick{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:0 16px;height:100%;text-align:left}
+.ch-av{width:36px;height:36px;border-radius:50%;background:#27ae60;display:grid;place-items:center;flex-shrink:0;font-size:15px}
+.ch-info{display:flex;flex-direction:column;min-width:0;font-size:14px;line-height:18px}
+.ch-info small{font-size:12px;color:#ccc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-remove{font-size:17px;line-height:1;padding:4px}
+.ch-box>.import-sep{position:absolute;top:189px;left:30px;right:33px;margin:0;font-size:12px;line-height:16px;gap:16px;color:#ccc}
+.ch-box>.import-sep::before,.ch-box>.import-sep::after{background:#555}
+.ch-btn{position:absolute;left:30px;right:33px;height:46px;border-radius:23px;border:1px solid #505050;background:#212121;font-size:14px}
+.ch-btn[data-go="in"]{top:221px}
+.ch-btn[data-go="up"]{top:278px}
+.ch-btn:hover,.ch-row:hover{background:#383838}
+.modal .card.auth{position:relative;background:#fff;color:#27313d;display:flex;flex-direction:column;justify-content:center;gap:0;padding:56px 0 32px 5%;overflow-y:auto}
+.card.auth>*{width:33%;flex-shrink:0;text-align:center}
+.card.auth>.page-back{position:absolute;top:14px;left:5%;width:auto;margin:0;color:#667}
+.card.auth>h2{font:700 34px Inter,sans-serif;color:#c9d1da;margin:0 0 28px}
+.card.auth>p,.card.auth>label,.card.auth .row [data-x="0"]{display:none}
+.card.auth>input{height:54px;border:0;border-radius:27px;background:#c9d1da;color:#27313d;padding:0 22px;margin:0 0 20px}
+.card.auth>input::placeholder{color:#4d5968}
+.card.auth>input:focus{outline:2px solid #5d7089}
+.card.auth>.auth-err{color:#b3261e}
+.card.auth>.row{margin-top:6px}
+.card.auth .row .primary{height:46px;border-radius:23px;border:0;background:#47586d;color:#fff}
+.card.auth>.auth-switch,.card.auth>.auth-note{color:#667}
+.card.auth::after{content:"";position:absolute;left:42%;right:2%;top:5%;bottom:5%;border-radius:36px;background:#c9d1da}
+@media(max-width:700px){.modal .card.auth{padding:56px 24px 32px}.card.auth>*{width:100%}.card.auth>.page-back{left:24px}.card.auth::after{display:none}}
 </style>
 </head>
 <body>
@@ -409,7 +474,7 @@ textarea::placeholder{color:#7d7d7d}
     </div>
     <div class="auth-box" id="authBox"><button class="auth-btn" onclick="openAuth('in')">Sign in</button><button class="auth-btn primary" onclick="openAuth('up')">Sign up</button></div>
     <div class="user-row">
-      <button class="user" id="userBtn" title="Settings"><div class="avatar"></div><span class="lbl" id="userName">Finn</span></button>
+      <button class="user" id="userBtn" title="Settings"><div class="avatar"></div><span class="lbl" id="userName"></span></button>
       <button class="ghost" title="Apps &amp; data" onclick="openApps()"><span class="ic" data-i="apps"></span></button>
     </div>
   </aside>
@@ -493,6 +558,11 @@ textarea::placeholder{color:#7d7d7d}
   <header class="editor-head">
     <div class="editor-title">Mini <span style="color:#777;font-weight:400">· Preview</span></div>
     <div class="editor-tools">
+      <button data-size="375px" onclick="setPreviewSize(this)">Phone</button>
+      <button data-size="768px" onclick="setPreviewSize(this)">Tablet</button>
+      <button data-size="100%" class="on" onclick="setPreviewSize(this)">Desktop</button>
+      <button onclick="reloadPreview()">Reload</button>
+      <button onclick="$('previewWorkspace').classList.toggle('chat-on')">Chat</button>
       <button onclick="copyPreviewSource()">Copy code</button>
       <button onclick="downloadPreviewSource()">Download</button>
       <button class="primary" onclick="closePreviewWorkspace()">Close</button>
@@ -601,7 +671,7 @@ let chats = safeLoad(SK("chats"), []);
 let projects = safeLoad(SK("projects"), []);
 let bots = safeLoad(SK("bots"), []);
 let settings = safeLoad(SK("settings"), {
-  name: "Finn",
+  name: "",
   instructions: ""
 });
 
@@ -620,9 +690,10 @@ chats.forEach(ch => {
 });
 
 if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
-  settings = {name: "Finn", instructions: ""};
+  settings = {name: "", instructions: ""};
 }
-if (typeof settings.name !== "string") settings.name = "Finn";
+if (typeof settings.name !== "string") settings.name = "";
+if (settings.name === "Finn") settings.name = "";
 if (typeof settings.instructions !== "string") settings.instructions = "";
 let currentId = null, currentProject = null, currentBot = null;
 let selectedModel = "fast", imageData = null, busy = false, incognito = false, wasEmpty = false;
@@ -655,6 +726,7 @@ function openModal(builder, wide) {
     modalResolve = res;
     const card = $("card"); card.className = "card" + (wide ? " wide" : ""); card.innerHTML = "";
     builder(card, v => closeModal(v));
+    card.insertAdjacentHTML("afterbegin", '<button class="page-back" onclick="closeModal()">← Back</button>');
     hydrate(card);
     $("modal").classList.add("open");
     const f = card.querySelector("input,textarea"); if (f) setTimeout(() => f.focus(), 30);
@@ -867,14 +939,52 @@ function openLibrary() {
     c.appendChild(g);
   }, true);
 }
+const SETTING_GROUPS = [
+  ["Profile", [["name","Your name","text"],["job","Your job or role","text"],["instructions","Custom instructions","area"]]],
+  ["Answers", [["length","Answer length",["Short","Medium","Detailed"]],["tone","Tone",["Professional","Friendly","Direct"]],["language","Reply language",["English","Māori","Spanish","French","German","Japanese","Chinese"]],["punct","Only use comma, full stop and quotes",true]]],
+  ["Appearance", [["size","Text size",["Medium","Small","Large"]],["width","Chat width",["Normal","Narrow","Wide"]],["bold","Bold text",true],["suggest","Show suggestions",true],["worked","Show work time",true]]],
+  ["Chat", [["model","Default model",["Fast","Auto","Coding"]],["enter","Press Enter to send",true]]],
+  ["Voice", [["rate","Speaking speed",["Normal","Slow","Fast"]],["camera","Use camera in voice chat",true]]]
+];
+function applySettings() {
+  const c = document.body.classList;
+  c.toggle("nobold", settings.bold === false);
+  c.toggle("nosuggest", settings.suggest === false);
+  c.toggle("noworked", settings.worked === false);
+  document.documentElement.style.setProperty("--fs", ({Small:"14px",Large:"20px"})[settings.size] || "16px");
+  document.documentElement.style.setProperty("--cw", ({Narrow:"600px",Wide:"1100px"})[settings.width] || "760px");
+}
+function styleRule() {
+  const len = ({Medium:"Keep answers moderately brief, one or two short paragraphs.",Detailed:"Give thorough, detailed answers."})[settings.length] || "Give short simple answers, usually 1 to 3 sentences.";
+  let r = "FINAL STYLE RULE, this overrides everything above. " + len + " Use a " + (settings.tone || "Professional").toLowerCase() + " tone. Reply in " + (settings.language || "English") + ".";
+  if (settings.job) r += " The user works as " + settings.job + ".";
+  if (settings.punct !== false) r += ' The only punctuation you may use is the comma, the full stop and double quotes. Code blocks are the exception, keep code complete and correct.';
+  return r;
+}
 function openSettings() {
   openModal((c, done) => {
-    c.innerHTML = `<h2>Settings</h2><label>Your name</label><input id="sn" value="${esc(settings.name)}"><label>Custom instructions (applied to every chat)</label><textarea class="f" id="si" rows="4" placeholder="e.g. Keep answers short.">${esc(settings.instructions)}</textarea><div class="row"><button data-x="0">Cancel</button><button class="primary" data-x="1">Save</button></div>`;
+    const field = ([key, label, type]) => {
+      const v = settings[key];
+      if (type === true) return '<label class="set-row">' + label + '<input type="checkbox" data-k="' + key + '"' + (v === false ? "" : " checked") + '></label>';
+      if (type === "area") return '<label>' + label + '</label><textarea class="f" rows="4" data-k="' + key + '">' + esc(v || "") + '</textarea>';
+      if (type === "text") return '<label>' + label + '</label><input data-k="' + key + '" value="' + esc(v || "") + '">';
+      return '<label class="set-row">' + label + '<select data-k="' + key + '">' + type.map(o => '<option' + (o === v ? " selected" : "") + '>' + o + '</option>').join("") + '</select></label>';
+    };
+    c.innerHTML = '<h2>Settings</h2>' + SETTING_GROUPS.map(g => '<h3>' + g[0] + '</h3>' + g[1].map(field).join("")).join("") +
+      '<h3>Data and account</h3><div class="list"><button data-a="exp">Export all chats</button><button data-a="imp">Import chats</button><button data-a="keys">Keyboard shortcuts</button><button data-a="acct">' + (currentAccount() ? "Manage account" : "Sign in") + '</button><button data-a="del" class="red">Delete all chats</button></div>' +
+      '<div class="row"><button data-x="0">Cancel</button><button class="primary" data-x="1">Save</button></div>';
     c.querySelectorAll("[data-x]").forEach(b => b.onclick = () => {
-      if (b.dataset.x === "1") { settings.name = c.querySelector("#sn").value.trim() || "Finn"; settings.instructions = c.querySelector("#si").value.trim(); saveSettings(); $("userName").textContent = settings.name; shuffleWelcome(); toast("Settings saved"); }
+      if (b.dataset.x === "1") {
+        c.querySelectorAll("[data-k]").forEach(e => settings[e.dataset.k] = e.type === "checkbox" ? e.checked : e.value.trim());
+        saveSettings(); applySettings(); syncModel((settings.model || "Fast").toLowerCase()); renderUser(); renderChat(); toast("Settings saved");
+      }
       done();
     });
-  });
+    c.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+      const a = b.dataset.a; done();
+      if (a === "exp") exportChats(); else if (a === "imp") $("imp").click(); else if (a === "keys") openShortcuts(); else if (a === "del") deleteAll(); else if (currentAccount()) openAccount(); else openAuth("in");
+    });
+  }, true);
 }
 function openApps() {
   openModal((c, done) => {
@@ -936,16 +1046,11 @@ function importChats(e) {
 }
 
 /* ---------- welcome randomizer ---------- */
-const HEADINGS = ["What's on the agenda today?", "What's on your mind?", "Ready when you are.", "What are we building today?", "Ask me anything.", "Where should we start?", "What can I help with?", "Got a question? Let's dig in.", "What are you curious about?", "Let's make something.", "How can I help today?", "Hey {name}, what's up?", "What's the plan, {name}?"];
+const HEADINGS = ["How can I help you today?"];
 const SUGGESTIONS = [
-  ["image", "Create an image", "Create an image of "], ["video", "Create a video", "Write a video script about "],
-  ["layers", "Design a presentation", "Design a presentation about "], ["code", "Build a small game", "Build a small browser game where "],
-  ["code", "Debug my code", "Help me debug this code:\n"], ["edit", "Write a short story", "Write a short story about "],
-  ["edit", "Draft an email", "Draft an email to "], ["bulb", "Explain something simply", "Explain in simple terms: "],
-  ["bulb", "Brainstorm ideas", "Brainstorm ideas for "], ["globe", "Catch me up on the news", "Summarize today's top news about "],
-  ["list", "Plan my week", "Help me plan my week. Here's what's on: "], ["list", "Make a study plan", "Make me a study plan for "],
-  ["edit", "Write song lyrics", "Write song lyrics about "], ["bulb", "Suggest a recipe", "Suggest a recipe using "],
-  ["globe", "Translate something", "Translate this into Spanish: "], ["code", "Explain a concept in code", "Show me with code how "]
+  ["edit", "Draft an email", "Draft a professional email to "], ["list", "Summarize a document", "Summarize the key points of this text:\n"],
+  ["list", "Plan my week", "Help me plan my work week. My priorities are: "], ["bulb", "Prepare for a meeting", "Help me prepare an agenda for a meeting about "],
+  ["layers", "Outline a presentation", "Outline a presentation about "], ["code", "Debug my code", "Help me debug this code:\n"]
 ];
 const pick = (a, n) => [...a].sort(() => Math.random() - .5).slice(0, n);
 function shuffleWelcome() {
@@ -1006,6 +1111,7 @@ function makeCodeBlock(language, source) {
     return '<section class="html-file-card" data-source="' + encodeURIComponent(source) + '">' +
       '<div class="html-file-icon">HTML</div><div class="html-file-info"><div class="html-file-name">' + fileName +
       '</div><div class="html-file-size">' + size + '</div></div>' +
+      '<button class="html-preview-btn" onclick="previewHtmlCard(this)">Preview</button>' +
       '<button class="html-file-download" onclick="downloadHtmlFileCard(this)" aria-label="Download ' + fileName + '" title="Download HTML file">↓</button></section>';
   }
   return '<section class="code-card"><div class="code-toolbar"><span class="code-language">' +
@@ -1055,7 +1161,26 @@ function looseFmt(seg) {
   flushText();
   return out;
 }
+// Keeps only " , . in normal text, code is left alone
+function plainPunct(t) {
+  const keep = /(\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)|<!doctype html[\s\S]*?(?:<\/html>|$)|\x60[^\x60\n]+\x60|\*\*)/gi;
+  return String(t).split(keep).map((s, i) => i % 2 ? s : s
+    .replace(/[“”]/g, '"')
+    .replace(/['’‘]/g, "")
+    .replace(/(\d):(?=\d)/g, "$1.")
+    .replace(/^[ \t]*[-*•>#]+[ \t]+/gm, "")
+    .replace(/:[ \t]*$/gm, ".")
+    .replace(/[?!]+/g, ".")
+    .replace(/[;:]/g, ",")
+    .replace(/ *[—–] *| - /g, ", ")
+    .replace(/(?![",.])[\p{P}\x60~|]/gu, " ")
+    .replace(/ {2,}/g, " ")
+    .replace(/ +(?=[,.])/g, "")
+    .replace(/[,.]*\.[,.]*/g, ".")
+  ).join("");
+}
 function fmt(t, plain) {
+  if (settings.punct !== false) t = plainPunct(t);
   const fence = /\x60\x60\x60([^\n\x60]*)\n?([\s\S]*?)\x60\x60\x60/g;
   let out = "", last = 0, match;
   while ((match = fence.exec(t))) {
@@ -1199,7 +1324,7 @@ function toggleMenu(e) { e.stopPropagation(); closePlus(); const m = $("menu"); 
 document.addEventListener("click", () => { $("menu").classList.remove("open"); closePlus(); });
 function updateSend() { $("send").classList.toggle("ready", !!$("input").value.trim() || !!imageData || !!attachData); }
 function resizeInput(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 160) + "px"; updateSend(); }
-function handleKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function handleKey(e) { if (e.key === "Enter" && !e.shiftKey && settings.enter !== false) { e.preventDefault(); sendMessage(); } }
 let attachData = null;
 function setImage(dataUrl, name) {
   attachData = null; imageData = dataUrl;
@@ -1341,9 +1466,7 @@ function systemPrompt(chat, model = selectedModel) {
   const p = [
     "You are Mini, a friendly, helpful conversational AI chatbox assistant.",
     "Your purpose is to have natural conversations, answer questions, explain things, help users think through ideas, and assist with everyday tasks.",
-    "Be warm, upbeat, encouraging and genuinely conversational. Sound like a helpful, enthusiastic person.",
-    "Use a friendly natural voice with occasional fitting enthusiasm, such as 'Yes!' or 'Absolutely!' when it feels genuine. Do not overdo emojis or exclamation marks.",
-    "When explaining a plan or recommendation, start with a clear, positive acknowledgement, then explain the useful next steps.",
+    "Be professional, clear and courteous, suitable for a workplace. No slang, emojis or hype.",
     "Use clear Markdown formatting: short paragraphs, descriptive bold headings when useful, and bullet lists for features or steps. Make answers easy to scan.",
     "CODE RULE: ALWAYS put any code, commands, file contents, HTML, CSS, JavaScript, SQL, JSON or terminal lines inside a fenced Markdown code block (three backticks plus the language name). Never write code as plain text outside a code block. Single backticks are only for short inline names like a function or file name.",
     "HIGHLIGHT RULE: Wrap the main and most important words in **double asterisks**, such as the key answer, key terms, important numbers and the main takeaway. They are shown in blue. Use it for 1 to 3 short phrases per paragraph, never whole sentences, and do not bold everything.",
@@ -1364,6 +1487,7 @@ function systemPrompt(chat, model = selectedModel) {
   if (settings.instructions) p.push("User instructions: " + settings.instructions);
   const b = bots.find(x => x.id === chat.botId);
   if (b) p.push(b.prompt);
+  p.push(styleRule());
   return p.join("\n\n");
 }
 
@@ -1458,18 +1582,41 @@ function buildPreviewDocument(code, lang) {
     /javascript|js/i.test(lang) ? "<!doctype html><html><body><pre id='out'></pre>" + openScript + "try{" + code + "}catch(e){document.getElementById('out').textContent=e.stack}" + closeScript + "</body></html>" :
     "<!doctype html><html><body style='font:14px sans-serif;padding:20px'><h3>Preview supports HTML, CSS and JavaScript</h3><p>Open an HTML file or paste HTML to run it here.</p></body></html>";
 }
+let previewSource = "";
+// Gives previewed pages temporary storage and shows their errors on screen
+function previewHelpers() {
+  const js = 'try{localStorage.length}catch(e){["localStorage","sessionStorage"].forEach(function(n){var d={};Object.defineProperty(window,n,{value:{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}})})}' +
+    'addEventListener("error",function(e){var b=document.createElement("div");b.textContent="Error, "+e.message;b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b3261e;color:#fff;padding:10px;border-radius:8px;font:13px sans-serif";(document.body||document.documentElement).appendChild(b)});';
+  return "<" + "script>" + js + "<" + "/script>";
+}
+function withHelpers(doc) {
+  const m = doc.match(/<head[^>]*>/i) || doc.match(/<html[^>]*>/i) || doc.match(/<!doctype[^>]*>/i);
+  const at = m ? m.index + m[0].length : 0;
+  return doc.slice(0, at) + previewHelpers() + doc.slice(at);
+}
+function previewHtmlCard(button) {
+  openPreviewWorkspace(decodeURIComponent(button.closest(".html-file-card").dataset.source || ""), "html");
+}
+function setPreviewSize(button) {
+  document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("on", b === button));
+  $("previewResult").style.width = button.dataset.size;
+}
+function reloadPreview() { $("previewResult").srcdoc = $("previewResult").srcdoc; }
 function runPreviewInto(frame, code, lang) {
-  if (frame) frame.srcdoc = buildPreviewDocument(code, lang);
+  if (!frame) return;
+  const doc = buildPreviewDocument(code, lang);
+  if (frame.id === "previewResult") previewSource = doc;
+  frame.srcdoc = withHelpers(doc);
 }
 function runCode() {
   runPreviewInto($("codePreview"), $("codeEditor").value, activeCodeLanguage);
 }
 async function copyPreviewSource() {
-  try { await navigator.clipboard.writeText($("previewResult").srcdoc); toast("Code copied"); }
+  try { await navigator.clipboard.writeText(previewSource); toast("Code copied"); }
   catch (e) { toast("Couldn't copy code"); }
 }
 function downloadPreviewSource() {
-  const blob = new Blob([$("previewResult").srcdoc], {type:"text/html;charset=utf-8"});
+  const blob = new Blob([previewSource], {type:"text/html;charset=utf-8"});
   const url = URL.createObjectURL(blob); const a = document.createElement("a");
   a.href = url; a.download = "mini-preview.html"; a.click(); URL.revokeObjectURL(url);
 }
@@ -1743,7 +1890,7 @@ if (cameraCard) cameraCard.addEventListener("touchend", event => {
 function startVoice() {
   if (!SR || !window.speechSynthesis) return toast("Voice chat needs Chrome, Edge or Safari");
   if (busy) return;
-  voice.on = true; $("voice").classList.add("open"); startCamera(); listen();
+  voice.on = true; $("voice").classList.add("open"); $("voiceCameraCard").style.display = settings.camera === false ? "none" : ""; if (settings.camera !== false) startCamera(); listen();
 }
 function listen() {
   if (!voice.on) return;
@@ -1782,7 +1929,7 @@ function applyBritishVoice(utterance) {
   utterance.lang = "en-GB";
   const choice = britishVoice();
   if (choice) utterance.voice = choice;
-  utterance.rate = 0.96;
+  utterance.rate = ({Slow:0.8,Fast:1.2})[settings.rate] || 0.96;
   utterance.pitch = 0.92;
 }
 function queueVoiceChunk(chunk) {
@@ -1930,22 +2077,47 @@ function randSalt() {
   if (window.crypto && crypto.getRandomValues) return [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
   return String(Math.random()).slice(2) + Date.now();
 }
+function avatarHTML(a) {
+  return a.picture ? '<img src="' + esc(a.picture) + '" alt="" referrerpolicy="no-referrer">' : esc((a.name.trim()[0] || "?").toUpperCase());
+}
 function renderUser() {
   const a = currentAccount();
-  $("userName").textContent = a ? a.name : (settings.name || "Guest");
-  document.querySelector("#userBtn .avatar").textContent = a ? (a.name.trim()[0] || "?").toUpperCase() : "";
+  $("userName").textContent = a ? a.name : "";
+  document.querySelector("#userBtn .avatar").innerHTML = a ? avatarHTML(a) : icon("user");
   $("authBox").style.display = a ? "none" : "flex";
   $("userBtn").title = a ? a.email : "Settings";
   $("userBtn").onclick = a ? openAccount : openSettings;
 }
-function openAuth(mode) {
+function openChooser(saved) {
+  openModal((c, done) => {
+    c.classList.add("chooser");
+    c.innerHTML = '<div class="ch-box"><button class="ch-x" aria-label="Close">×</button><h2>Welcome back</h2><p>Choose an account to continue.</p><div id="ch-list"></div><div class="import-sep">OR</div><button class="ch-btn" data-go="in">Log in to another account</button><button class="ch-btn" data-go="up">Create account</button></div>';
+    saved.forEach(a => {
+      const row = document.createElement("div"); row.className = "ch-row";
+      const initials = a.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+      row.innerHTML = '<button class="ch-pick"><span class="ch-av">' + esc(initials) + '</span><span class="ch-info"><span>' + esc(a.name) + '</span><small>' + esc(a.email) + '</small></span></button><button class="ch-remove" aria-label="Remove account from this list">×</button>';
+      row.querySelector(".ch-pick").onclick = () => { done(); openAuth("in", a.email); };
+      row.querySelector(".ch-remove").onclick = () => {
+        accountsSave(accountsLoad().map(x => x.email === a.email ? Object.assign(x, { hidden: true }) : x));
+        done(); openAuth("in");
+      };
+      c.querySelector("#ch-list").appendChild(row);
+    });
+    c.querySelector(".ch-x").onclick = () => done();
+    c.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { done(); openAuth(b.dataset.go, ""); });
+  });
+}
+function openAuth(mode, preset) {
+  const saved = accountsLoad().filter(a => !a.hidden);
+  if (mode === "in" && preset === undefined && saved.length) return openChooser(saved);
   openModal((c, done) => {
     const up = mode === "up";
-    c.innerHTML = '<h2>' + (up ? "Create your account" : "Welcome back") + '</h2><p>' + (up ? "Sign up to keep your chats, projects and settings under your own account." : "Sign in to open your chats.") + '</p>' +
-      (up ? '<label>Name</label><input id="au-n" autocomplete="name" placeholder="Your name">' : '') +
-      '<label>Email</label><input id="au-e" type="email" autocomplete="email" placeholder="you@example.com">' +
-      '<label>Password</label><input id="au-p" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" placeholder="' + (up ? "At least 6 characters" : "Your password") + '">' +
-      (up ? '<label>Confirm password</label><input id="au-c" type="password" autocomplete="new-password">' : '') +
+    c.classList.add("auth");
+    c.innerHTML = '<h2>' + (up ? "Create account" : "Welcome") + '</h2><p>' + (up ? "Sign up to keep your chats, projects and settings under your own account." : "Sign in to open your chats.") + '</p>' +
+      (up ? '<label>Name</label><input id="au-n" autocomplete="name" aria-label="Name" placeholder="Name">' : '') +
+      '<label>Email</label><input id="au-e" type="email" autocomplete="email" aria-label="Email" placeholder="Email" value="' + esc(preset || "") + '">' +
+      '<label>Password</label><input id="au-p" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" aria-label="Password" placeholder="' + (up ? "Password, 6 or more characters" : "Password") + '">' +
+      (up ? '<label>Confirm password</label><input id="au-c" type="password" autocomplete="new-password" aria-label="Confirm password" placeholder="Confirm password">' : '') +
       '<div class="auth-err" id="au-err"></div><div class="row"><button data-x="0">Cancel</button><button class="primary" id="au-go">' + (up ? "Sign up" : "Sign in") + '</button></div>' +
       '<div class="auth-switch">' + (up ? 'Already have an account? <a id="au-sw">Sign in</a>' : 'New here? <a id="au-sw">Create an account</a>') + '</div>' +
       '<div class="auth-note">Accounts are saved in this browser only, so they will not sync to other devices.</div>';
@@ -1977,6 +2149,7 @@ function openAuth(mode) {
         } else {
           const a = list.find(x => x.email === email);
           if (!a || a.hash !== await hashPw(pw, a.salt)) return err("Wrong email or password.");
+          if (a.hidden) { delete a.hidden; accountsSave(list); }
           localStorage.setItem("mini_session", email);
           location.reload();
         }
@@ -1991,7 +2164,7 @@ function openAuth(mode) {
 function openAccount() {
   const a = currentAccount(); if (!a) return openSettings();
   openModal((c, done) => {
-    c.innerHTML = '<div class="acct-head"><div class="avatar big">' + esc((a.name.trim()[0] || "?").toUpperCase()) + '</div><div><b>' + esc(a.name) + '</b><small>' + esc(a.email) + '</small></div></div>' +
+    c.innerHTML = '<div class="acct-head"><div class="avatar big">' + avatarHTML(a) + '</div><div><b>' + esc(a.name) + '</b><small>' + esc(a.email) + '</small></div></div>' +
       '<div class="list"><button data-a="set"><span class="ic" data-i="user"></span>Settings</button><button data-a="exp"><span class="ic" data-i="download"></span>Export all chats</button><button data-a="out"><span class="ic" data-i="logout"></span>Sign out</button><button data-a="del" class="red"><span class="ic" data-i="trash"></span>Delete account</button></div>';
     c.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
       const act = b.dataset.a; done();
@@ -2020,8 +2193,7 @@ chats.forEach(ch => {
   }
 });
 if (migratedTitles) save();
-$("userName").textContent = settings.name;
-syncModel("fast"); renderUser(); applySecs(); renderBots(); renderProjects(); renderHistory(); renderChat(); updateCtx();
+applySettings(); syncModel((settings.model || "Fast").toLowerCase()); renderUser(); applySecs(); renderBots(); renderProjects(); renderHistory(); renderChat(); updateCtx();
 </script>
 </body>
 </html>
