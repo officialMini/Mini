@@ -209,6 +209,25 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .scrow:last-child{border-bottom:0}
 .scrow kbd{font:12px ui-monospace,Menlo,Consolas,monospace;color:#ccc;background:#2c2c2c;border:1px solid #3a3a3a;border-radius:6px;padding:2px 7px}
 
+/* Social feed */
+.social-intro{color:#999;font-size:13px;line-height:1.5;margin:0 0 16px}
+.social-compose{display:flex;flex-direction:column;gap:9px;padding:13px;border:1px solid #383838;border-radius:15px;background:#1b1b1b;margin:14px 0 18px}
+.social-compose textarea{width:100%;min-height:76px;max-height:160px;resize:vertical;background:transparent;color:#eee;border:0;outline:0;font:14px/1.5 Inter,sans-serif}
+.social-compose textarea::placeholder{color:#777}
+.social-compose-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#777;font-size:11px}
+.social-post-btn{background:#f1f1f1;color:#111;border-radius:18px;padding:8px 15px;font-size:12px;font-weight:600}
+.social-post{padding:15px 2px;border-bottom:1px solid #343434}
+.social-post:last-child{border-bottom:0}
+.social-post-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.social-post-avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#34465b;color:#dceaff;font-size:12px;font-weight:600;flex-shrink:0}
+.social-post-author{font-size:13px;font-weight:600;color:#eee}
+.social-post-time{font-size:11px;color:#777;margin-top:2px}
+.social-post-body{font-size:14px;line-height:1.6;color:#ddd;white-space:pre-wrap;overflow-wrap:anywhere}
+.social-like{margin-top:11px;color:#aaa;font-size:12px;padding:5px 8px;border-radius:8px}
+.social-like:hover{background:#303030}
+.social-like.liked{color:#ff7b91}
+.social-empty{padding:25px 8px;text-align:center;color:#888;font-size:13px;line-height:1.6}
+
 /* Ask about highlighted text */
 ::highlight(ask){background:rgba(47,124,246,.45);color:#fff}
 #askPop{position:fixed;z-index:70;width:310px;max-width:calc(100vw - 16px);display:none;flex-direction:column;gap:8px;background:#222;border:1px solid #3a3a3a;border-radius:16px;padding:10px;box-shadow:0 12px 40px #000a;animation:miniAppear .18s ease both;font-size:13.5px;color:var(--text)}
@@ -403,6 +422,7 @@ textarea::placeholder{color:#7d7d7d}
       <button class="nav-item" onclick="openSearch()"><span class="ic" data-i="search"></span>Search chats<kbd>Ctrl K</kbd></button>
       <button class="nav-item" onclick="openLibrary()"><span class="ic" data-i="library"></span>Library</button>
       <button class="nav-item" onclick="goCoding()"><span class="ic" data-i="code"></span>Coding mode</button>
+      <button class="nav-item" onclick="openSocial()"><span aria-hidden="true" style="font-size:16px;width:16px;text-align:center">✦</span>Social</button>
       <div class="sec" data-sec="starred" id="sec-starred" hidden><div class="side-label tog">Starred</div><div class="sec-body" id="starred"></div></div>
       <div class="sec" data-sec="projects"><div class="side-label tog">Projects</div><div class="sec-body"><div id="projects"></div><button class="nav-item green" onclick="newProject()"><span class="ic" data-i="plus"></span>New Project</button></div></div>
       <div class="sec" data-sec="chats"><div class="side-label tog">Chats</div><div class="sec-body" id="history"></div></div>
@@ -1890,6 +1910,61 @@ document.addEventListener("keydown", e => {
   else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "n") { e.preventDefault(); newChat(); }
   else if (e.key === "Escape") { closeMobileSidebar(); closePlus(); }
 });
+
+/* ---------- Social feed (local prototype) ---------- */
+function socialLoad(){
+  try { const items = JSON.parse(localStorage.getItem("mini_social_posts") || "[]"); return Array.isArray(items) ? items : []; }
+  catch(e){ return []; }
+}
+function socialSave(items){
+  try { localStorage.setItem("mini_social_posts", JSON.stringify(items)); }
+  catch(e){ toast("Couldn't save this post in this browser."); }
+}
+function socialTime(stamp){
+  const diff = Math.max(0, Date.now() - stamp);
+  if(diff < 60000) return "Just now";
+  if(diff < 3600000) return Math.floor(diff/60000) + "m ago";
+  if(diff < 86400000) return Math.floor(diff/3600000) + "h ago";
+  return new Date(stamp).toLocaleDateString();
+}
+function renderSocial(c){
+  const posts = socialLoad().sort((a,b) => b.created - a.created);
+  const me = currentAccount();
+  const name = me ? me.name : (settings.name || "Guest");
+  const liked = (() => { try{return JSON.parse(localStorage.getItem("mini_social_likes") || "[]")}catch(e){return []} })();
+  const list = c.querySelector("#socialPosts");
+  if(!list) return;
+  list.innerHTML = posts.length ? posts.map(p => {
+    const isLiked = liked.includes(p.id);
+    return '<article class="social-post"><div class="social-post-head"><div class="social-post-avatar">'+esc((p.author || "?").trim().charAt(0).toUpperCase())+'</div><div><div class="social-post-author">'+esc(p.author || "Someone")+'</div><div class="social-post-time">'+esc(socialTime(p.created))+'</div></div></div><div class="social-post-body">'+esc(p.text)+'</div><button class="social-like '+(isLiked?'liked':'')+'" data-like="'+esc(p.id)+'">'+(isLiked?'♥':'♡')+' '+(Number(p.likes)||0)+' likes</button></article>';
+  }).join("") : '<div class="social-empty">Nothing here yet.<br>Be the first to share something!</div>';
+  list.querySelectorAll("[data-like]").forEach(b => b.onclick = () => {
+    const id = b.dataset.like, all = socialLoad(), item = all.find(p => p.id === id);
+    let likes = (() => { try{return JSON.parse(localStorage.getItem("mini_social_likes") || "[]")}catch(e){return []} })();
+    if(!item) return;
+    if(likes.includes(id)){likes=likes.filter(x=>x!==id);item.likes=Math.max(0,(Number(item.likes)||0)-1);}
+    else {likes.push(id);item.likes=(Number(item.likes)||0)+1;}
+    try{localStorage.setItem("mini_social_likes",JSON.stringify(likes));}catch(e){}
+    socialSave(all); renderSocial(c);
+  });
+}
+function openSocial(){
+  openModal((c, done) => {
+    c.classList.add("wide");
+    c.innerHTML = '<h2>Social</h2><p class="social-intro">Share a thought, update or something interesting with the Mini community.</p><div class="social-compose"><textarea id="socialDraft" maxlength="1000" placeholder="What would you like to share?"></textarea><div class="social-compose-foot"><span>Posts are saved in this browser for now.</span><button class="social-post-btn" id="socialPublish">Post</button></div></div><div id="socialPosts"></div>';
+    renderSocial(c);
+    const draft = c.querySelector("#socialDraft");
+    c.querySelector("#socialPublish").onclick = () => {
+      const text = draft.value.trim();
+      if(!text) return toast("Write something before posting.");
+      const account = currentAccount();
+      const posts = socialLoad();
+      posts.push({id:"p"+Date.now()+Math.random().toString(36).slice(2,7),author:account ? account.name : (settings.name || "Guest"),text:text.slice(0,1000),created:Date.now(),likes:0});
+      socialSave(posts); draft.value=""; renderSocial(c); toast("Post added to your feed.");
+    };
+  });
+  closeMobileSidebar();
+}
 
 /* ---------- accounts (saved in this browser only) ---------- */
 const accountsLoad = () => { try { const a = JSON.parse(localStorage.getItem("mini_accounts")); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
