@@ -1096,6 +1096,7 @@ async function typeOut(m, full) {
   for (let i = 0; i < full.length; i += step) {
     m.content = full.slice(0, i + step);
     updateLive(m, false);
+    if (voiceStreamActive && isMobileVoice()) voiceStreamPush(full.slice(Math.max(0, i - step + 1), i + step));
     await new Promise(r => setTimeout(r, 16));
   }
   m.content = full;
@@ -1511,6 +1512,7 @@ async function ask(message) {
                 chat.messages.push(live); renderChat();
               }
               live.content += tok; updateLive(live, false);
+              if (voiceStreamActive && isMobileVoice()) voiceStreamPush(tok);
             }
           } catch (e) {}
         }
@@ -1711,12 +1713,52 @@ function listen() {
   setVoice("Listening…", "listen"); $("vText").textContent = "";
   try { r.start(); } catch (e) { setTimeout(listen, 500); }
 }
+let voiceStreamActive = false, voiceStreamPending = "", voiceStreamDone = null;
+function isMobileVoice() { return window.matchMedia("(max-width:760px)").matches; }
+function voiceStreamPush(text) {
+  if (!voiceStreamActive || !voice.on || !text) return;
+  voiceStreamPending += text;
+  // Speak the first short phrase as soon as it appears, then continue in natural chunks.
+  let cut = -1;
+  const sentence = voiceStreamPending.search(/[.!?;:\\n]/);
+  if (sentence >= 0 && sentence < 180) cut = sentence + 1;
+  else if (voiceStreamPending.length >= 55) {
+    const boundary = voiceStreamPending.lastIndexOf(" ", 55);
+    if (boundary > 15) cut = boundary;
+  }
+  if (cut < 0) return;
+  const chunk = voiceStreamPending.slice(0, cut).trim();
+  voiceStreamPending = voiceStreamPending.slice(cut).trimStart();
+  if (!chunk) return;
+  setVoice("Speaking…", "speak");
+  const u = new SpeechSynthesisUtterance(chunk.replace(/[*#\x60_>~=]/g, ""));
+  u.onend = u.onerror = () => {
+    if (voiceStreamDone && !voiceStreamPending) voiceStreamDone();
+  };
+  speechSynthesis.speak(u);
+}
+function finishVoiceStream() {
+  return new Promise(resolve => {
+    if (!voiceStreamActive) return resolve();
+    const rest = voiceStreamPending.trim();
+    voiceStreamPending = "";
+    voiceStreamActive = false;
+    if (!rest) { resolve(); return; }
+    const u = new SpeechSynthesisUtterance(rest.replace(/[*#\x60_>~=]/g, ""));
+    u.onend = u.onerror = () => resolve();
+    speechSynthesis.speak(u);
+  });
+}
 async function voiceTurn(text) {
   setVoice("Thinking…", "think"); $("vText").textContent = text;
+  voiceStreamPending = "";
+  voiceStreamActive = isMobileVoice();
   const reply = await ask(text);
-  if (!voice.on) return;
+  if (!voice.on) { voiceStreamActive = false; return; }
   setVoice("Speaking…", "speak"); $("vText").textContent = reply.length > 220 ? reply.slice(0, 220) + "…" : reply;
-  await speak(reply); listen();
+  if (voiceStreamActive) await finishVoiceStream();
+  else await speak(reply);
+  if (voice.on) listen();
 }
 function speak(t) {
   return new Promise(res => {
