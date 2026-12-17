@@ -2416,5 +2416,72 @@ chats.forEach(ch => {
 if (migratedTitles) save();
 applySettings(); syncModel((settings.model || "Fast").toLowerCase()); renderUser(); applySecs(); renderBots(); renderProjects(); renderHistory(); renderChat(); updateCtx();
 </script>
+<script>
+// Load AFTER Mini's main script. Delete the line that loads it to undo.
+(() => {
+  MODELS.splice(2, 0, ["deep", "Deep think"]);
+  if (!settings.model) selectedModel = "auto";
+  syncModel(selectedModel);
+
+  const looksLikeCode = t => /```|<\/?[a-z][^>]*>/i.test(t) ||
+    /\b(write|make|build|create|debug|fix|edit|refactor|code)\b[\s\S]{0,60}\b(code|website|web page|webpage|web app|app|script|function|component|api|html|css|javascript|typescript|python|sql|game|bug)\b/i.test(t);
+
+  // Removes the filter that blocked requests like "write me an email"
+  sendMessage = async function () {
+    if (busy) return;
+    const input = $("input"), message = input.value.trim();
+    if (!message && !imageData && !attachData) return;
+    if (userQuestionCount(currentChat()) >= 50) { toast("This chat has reached 50 questions. Use Continue in a new chat."); renderChat(); return; }
+    input.value = ""; input.style.height = "auto";
+    await ask(message); input.focus();
+  };
+
+  // Auto mode switches to coding mode by itself for code requests
+  const originalAsk = ask;
+  ask = function (message) {
+    const picked = selectedModel;
+    if (picked === "auto" && looksLikeCode(message)) selectedModel = "coding";
+    const reply = originalAsk(message);
+    selectedModel = picked;
+    return reply;
+  };
+
+  styleRule = function (model) {
+    const full = model === "coding" || model === "deep";
+    const len = full ? "Be as thorough as the task needs, with no padding."
+      : ({ Medium: "Keep answers moderately brief, one or two short paragraphs.", Detailed: "Give thorough, detailed answers." })[settings.length]
+        || "Keep the final answer short, usually 1 to 3 sentences, unless the task itself needs more, such as writing, a list or working steps.";
+    let r = "STYLE. " + len + " Use a " + (settings.tone || "Professional").toLowerCase() + " tone. Reply in " + (settings.language || "English") + ".";
+    if (settings.job) r += " The user works as " + settings.job + ".";
+    if (settings.punct !== false) r += " In normal prose use only commas, full stops and double quotes. Code, maths and web addresses stay exactly correct.";
+    return r;
+  };
+
+  systemPrompt = function (chat, model = selectedModel) {
+    const p = [
+      "You are Mini, a sharp, knowledgeable and honest AI assistant. Today is " + new Date().toDateString() + ".",
+      "Work out what the user really needs, using the whole conversation. Solve the actual problem instead of giving generic advice.",
+      "Before answering, reason carefully. For maths, logic and code, work it through, then check the result against the question. Watch for trick wording and wrong assumptions.",
+      "If the user is mistaken, say so kindly and give the correct information. If a request is too unclear to answer well, ask one specific question.",
+      "Never invent facts, sources or actions. Say when you are unsure. You cannot browse the web, so say when something may have changed recently.",
+      "Lead with the answer. Put all code and commands in fenced code blocks with the language name. Mark at most a few key words with **double asterisks**."
+    ];
+    if (model === "coding") p.push("CODING. Act as a careful senior developer. Keep existing features working. Give complete runnable files with no placeholders or TODOs. Check syntax, names, event handlers, async flows, edge cases, security and mobile layout. For bugs, name the root cause and give the exact fix. Keep API keys on the server. Never claim you ran or tested code.");
+    if (model === "deep") p.push("DEEP THINK. Consider more than one approach, choose the best, and test your conclusion for mistakes before giving it.");
+    if (settings.instructions) p.push("User instructions: " + settings.instructions);
+    const b = bots.find(x => x.id === chat.botId);
+    if (b) p.push(b.prompt);
+    p.push(styleRule(model));
+    return p.join("\n\n");
+  };
+
+  // Stops the punctuation filter breaking sums like 12-5 and web links
+  const originalPunct = plainPunct;
+  const keep = /(\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)|<!doctype html[\s\S]*?(?:<\/html>|$)|\x60[^\x60\n]+\x60|https?:\/\/[^\s)]*[^\s).,]|\d+(?:\.\d+)?(?: ?[-+*\/=^×÷] ?\d+(?:\.\d+)?)+%?)/gi;
+  plainPunct = t => String(t).split(keep).map((s, i) => i % 2 ? s : originalPunct(s)).join("");
+
+  renderChat();
+})();
+</script>
 </body>
 </html>
