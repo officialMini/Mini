@@ -1671,8 +1671,8 @@ const apiText = m => (m.content || "") + (m.attach ? "\n\n[Attached file: " + m.
 function needsMore(text, reason) {
   const t = String(text || "");
   const openFence = (t.match(/```/g) || []).length % 2 === 1;
-  const htmlStarted = /<!doctype html|<html\\b/i.test(t);
-  const htmlUnclosed = htmlStarted && !/<\\/html\\s*>/i.test(t);
+  const htmlStarted = /<!doctype html|<html\b/i.test(t);
+  const htmlUnclosed = htmlStarted && !/<\/html\s*>/i.test(t);
   return reason === "length" || openFence || htmlUnclosed;
 }
 function joinParts(a, b) {
@@ -1686,7 +1686,7 @@ function retryDelay(res, data) {
   const header = Number(res.headers.get("retry-after"));
   if (Number.isFinite(header) && header > 0) return Math.min(90000, Math.max(1000, header * 1000));
   const detail = String(data?.error || data?.details || "");
-  const match = detail.match(/try again in\\s*(\\d+(?:\\.\\d+)?)\\s*(ms|s|sec|seconds)?/i);
+  const match = detail.match(/try again in\s*(\d+(?:\.\d+)?)\\s*(ms|s|sec|seconds)?/i);
   if (match) return Math.min(90000, Math.max(1500, Number(match[1]) * (match[2]?.toLowerCase() === "ms" ? 1 : 1000)));
   // Groq's OTPM window is per minute. Leave a little margin for the window to reset.
   return 65000;
