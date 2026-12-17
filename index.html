@@ -1485,6 +1485,7 @@ async function sendMessage() {
   if (busy) return;
   const input = $("input"), message = input.value.trim();
   if (!message && !imageData && !attachData) return;
+  if (message && selectedModel !== "coding" && isCodingRequest(message)) return toast("Switch to Coding mode to generate or edit code.");
   if (userQuestionCount(currentChat()) >= 50) { toast("This chat has reached 50 questions. Use Continue in a new chat."); renderChat(); return; }
   input.value = ""; input.style.height = "auto";
   await ask(message); input.focus();
@@ -1870,8 +1871,9 @@ async function ask(message) {
       if (!res.ok || data.error) throw new Error(data.error || "Request failed.");
       reply = data.reply;
       finish = data.finish_reason || "";
-      live = { role: "assistant", content: "", model: data.model || requestModel, ms: performance.now() - t0, steps };
+      live = { role: "assistant", content: "", model: requestModel, ms: performance.now() - t0, steps };
       chat.messages.push(live); renderChat();
+      if (requestModel === "coding") stop = startThinking(steps);
       await typeOut(live, reply);
     }
     clearTimeout(requestTimeout);
