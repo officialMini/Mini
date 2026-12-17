@@ -1751,8 +1751,12 @@ async function finishReply(live, messages, model, reason) {
           succeeded = !!more.trim();
         }
       } catch (e) {
-        if (e.name === "AbortError") throw new Error("Mini timed out while continuing the code.");
-        throw e;
+        completed = false;
+        const message = e.name === "AbortError"
+          ? "Mini timed out while continuing the code."
+          : (e.message || "The continuation request failed.");
+        toast(message + " The partial code has been kept.");
+        break;
       } finally {
         clearTimeout(timer);
       }
