@@ -440,21 +440,37 @@ body:not(.nobold) .chooser .ch-btn,.chooser .ch-btn{font-weight:500!important}
 .ch-btn[data-go="in"]{top:221px}
 .ch-btn[data-go="up"]{top:278px}
 .ch-btn:hover,.ch-row:hover{background:#383838}
-.modal .card.auth{position:relative;background:#fff;color:#27313d;display:flex;flex-direction:column;justify-content:center;gap:0;padding:56px 0 32px 5%;overflow-y:auto}
-.card.auth>*{width:33%;flex-shrink:0;text-align:center}
-.card.auth>.page-back{position:absolute;top:14px;left:5%;width:auto;margin:0;color:#667}
-.card.auth>h2{font:700 34px Inter,sans-serif;color:#c9d1da;margin:0 0 28px}
-.card.auth>p,.card.auth>label,.card.auth .row [data-x="0"]{display:none}
-.card.auth>input{height:54px;border:0;border-radius:27px;background:#c9d1da;color:#27313d;padding:0 22px;margin:0 0 20px}
-.card.auth>input::placeholder{color:#4d5968}
-.card.auth>input:focus{outline:2px solid #5d7089}
-.card.auth>.auth-err{color:#b3261e}
-.card.auth>.row{margin-top:6px}
-.card.auth .row .primary{height:46px;border-radius:23px;border:0;background:#47586d;color:#fff}
-.card.auth>.auth-switch,.card.auth>.auth-note{color:#667}
-.card.auth::after{content:"";position:absolute;left:42%;right:2%;top:5%;bottom:5%;border-radius:36px;background:#c9d1da}
-@media(max-width:700px){.modal .card.auth{padding:56px 24px 32px}.card.auth>*{width:100%}.card.auth>.page-back{left:24px}.card.auth::after{display:none}}
-</style>
+.modal .card.auth{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#111;color:#ececec;padding:0;overflow-y:auto}
+.card.auth>.page-back{position:absolute;top:28px;left:150px;margin:0;color:#777}
+.au-brand{position:absolute;top:22px;left:58px;font:600 30px var(--serif)}
+.au-left{display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:88px 24px 40px;text-align:center}
+.au-left h2{font:400 clamp(32px,4vw,52px) var(--serif);margin:0 0 22px}
+.au-left>p{margin:0 0 28px;color:#ccc}
+.au-box{width:100%;max-width:402px;background:#1d1d1d;border:1px solid #2b2b2b;border-radius:28px;padding:26px 25px 18px;box-sizing:border-box}
+.au-box input{width:100%;box-sizing:border-box;height:44px;border:0;border-radius:9px;background:#272727;color:#fff;padding:0 14px;margin-bottom:12px;font-size:15px}
+.au-box input:focus{outline:2px solid #5aa2ff}
+.au-box #au-go{width:100%;height:42px;border-radius:9px;background:#eee;color:#111}
+.au-box .auth-err{margin:0 0 6px}
+.au-app{margin-top:22px;background:#2e2e2e;border-radius:9px;padding:10px 32px}
+.au-art{margin:88px 11% 40px 4%;min-height:420px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#9fd0ff,#2f7cf6 45%,#101c38);font:600 clamp(60px,9vw,130px) var(--serif);color:#fff}
+.modal .card.auth{grid-template-columns:53.8% 1fr;font-family:Inter,sans-serif}
+body .card.auth,body .card.auth *{font-weight:400!important}
+.card.auth>.page-back{top:28px;left:auto;right:28px}
+.au-brand{top:20px}
+.au-left{justify-content:flex-start;padding:145px 0 30px}
+.au-left h2{font-size:52px;line-height:60px;letter-spacing:-.5px;margin:0 0 20px}
+.au-left>p{margin:0 0 28px;font-size:13px}
+.au-box{padding:26px 25px 14px}
+.au-box .au-alt{display:block;width:100%;height:36px;border-radius:8px;background:#404040;margin-bottom:10px;font-size:13px}
+.au-or{font-size:11px;color:#888;margin:14px 0 15px}
+.au-box input{height:36px;font-size:13px;margin-bottom:15px}
+.au-box #au-go{height:36px;font-size:13px}
+.au-box .auth-err{min-height:0;margin:0}
+.au-box .auth-err:not(:empty){margin:-6px 0 8px}
+.au-box .auth-note{font-size:11px}
+.au-app{font-size:13px;margin-top:21px;height:36px}
+.au-art{justify-self:start;align-self:start;width:453px;max-width:88%;margin:89px 0 40px 39px;height:calc(100dvh - 129px);min-height:420px;background:url(signin.jpg) center/cover,linear-gradient(160deg,#a9c4c2,#4d6f73 55%,#1c2b30)}
+@media(max-width:900px){.modal .card.auth{grid-template-columns:1fr}.au-art{display:none}.au-brand{left:22px}.au-left{padding:96px 20px 30px}.au-left h2{font-size:36px;line-height:42px}}</style>
 </head>
 <body>
 <div class="app">
@@ -556,22 +572,18 @@ body:not(.nobold) .chooser .ch-btn,.chooser .ch-btn{font-weight:500!important}
   </div>
 </div>
 <div class="preview-workspace" id="previewWorkspace">
-  <header class="editor-head">
-    <div class="editor-title">Mini <span style="color:#777;font-weight:400">· Preview</span></div>
-    <div class="editor-tools">
-      <button data-size="375px" onclick="setPreviewSize(this)">Phone</button>
-      <button data-size="768px" onclick="setPreviewSize(this)">Tablet</button>
-      <button data-size="100%" class="on" onclick="setPreviewSize(this)">Desktop</button>
-      <button onclick="reloadPreview()">Reload</button>
-      <button onclick="$('previewWorkspace').classList.toggle('chat-on')">Chat</button>
-      <button onclick="copyPreviewSource()">Copy code</button>
-      <button onclick="downloadPreviewSource()">Download</button>
-      <button class="primary" onclick="closePreviewWorkspace()">Close</button>
-    </div>
-  </header>
+  <div class="pv-bar"><div class="pv-tab">🌐 index.html <button onclick="closePreviewWorkspace()" aria-label="Close preview">×</button></div></div>
+  <div class="pv-bar">
+    <div class="pv-seg"><button id="pvEye" class="on" onclick="pvView(false)" aria-label="Preview">👁</button><button id="pvSrc" onclick="pvView(true)" aria-label="Code">&lt;/&gt;</button></div>
+    <div class="pv-copy"><button onclick="copyPreviewSource()">Copy</button><button onclick="$('pvMenu').classList.toggle('open')" aria-label="More">⌄</button>
+      <div id="pvMenu" onclick="this.classList.remove('open')">
+        <button onclick="downloadPreviewSource()">Download</button><button onclick="reloadPreview()">Reload</button>
+        <button data-size="375px" onclick="setPreviewSize(this)">Phone size</button><button data-size="768px" onclick="setPreviewSize(this)">Tablet size</button><button data-size="100%" class="on" onclick="setPreviewSize(this)">Full width</button>
+      </div></div>
+  </div>
   <div class="preview-workspace-body">
     <section class="preview-ai-pane"><div class="preview-pane-title">Mini AI · Conversation</div><div id="previewChat"></div></section>
-    <section class="preview-result-pane"><div class="preview-pane-title">Live preview</div><iframe id="previewResult" title="Mini live preview" sandbox="allow-scripts allow-forms allow-modals"></iframe></section>
+    <section class="preview-result-pane"><div class="preview-pane-title">Live preview</div><pre id="pvCode" hidden></pre><iframe id="previewResult" title="Mini live preview" sandbox="allow-scripts allow-forms allow-modals"></iframe></section>
   </div>
 </div>
 
@@ -1538,6 +1550,7 @@ function openCodeEditorFromButton(button) {
   openCodeEditor(codeFromButton(button), card?.querySelector(".code-language")?.textContent || "html");
 }
 function openPreviewWorkspace(code, language = "html") {
+  document.body.classList.add("pv-open"); setTimeout(() => pvView(false));
   activeCodeLanguage = (language || "html").toLowerCase();
   const sourceChat = $("chat");
   const previewChat = $("previewChat");
@@ -1552,6 +1565,7 @@ function openPreviewWorkspace(code, language = "html") {
   runPreviewInto($("previewResult"), code, activeCodeLanguage);
 }
 function closePreviewWorkspace() {
+  document.body.classList.remove("pv-open");
   $("previewWorkspace").classList.remove("open");
   document.body.style.overflow = "";
 }
@@ -1598,6 +1612,11 @@ function withHelpers(doc) {
 function previewHtmlCard(button) {
   openPreviewWorkspace(decodeURIComponent(button.closest(".html-file-card").dataset.source || ""), "html");
 }
+function pvView(code) {
+  $("pvCode").textContent = previewSource;
+  $("pvCode").hidden = !code; $("previewResult").hidden = code;
+  $("pvSrc").classList.toggle("on", code); $("pvEye").classList.toggle("on", !code);
+}
 function setPreviewSize(button) {
   document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("on", b === button));
   $("previewResult").style.width = button.dataset.size;
@@ -1632,6 +1651,42 @@ function downloadCode() {
   a.href = url; a.download = "mini-code." + ext; a.click(); URL.revokeObjectURL(url);
 }
 const apiText = m => (m.content || "") + (m.attach ? "\n\n[Attached file: " + m.attach.name + "]\n" + m.attach.text : "");
+function needsMore(text, reason) {
+  return reason === "length" || (text.match(/```/g) || []).length % 2 === 1 ||
+    (/```html|^\s*<!doctype html/i.test(text) && !/<\/html>/i.test(text));
+}
+function joinParts(a, b) {
+  if ((a.match(/```/g) || []).length % 2) b = b.replace(/^\s*```[\w-]*\n/, "");
+  for (let n = Math.min(300, a.length, b.length); n > 11; n--) if (a.endsWith(b.slice(0, n))) return a + b.slice(n);
+  return a + b;
+}
+// Asks for the rest of a cut-off reply, up to 5 times
+async function finishReply(live, messages, model, reason) {
+  for (let i = 0; i < 5 && needsMore(live.content, reason); i++) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 90000);
+    try {
+      const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+        body: JSON.stringify({ model, stream: false, messages: messages.concat({ role: "assistant", content: live.content },
+          { role: "user", content: "Your reply was cut off. Continue from the exact character where it stopped. Do not repeat or explain anything. Finish all the code and close the code block." }) }) });
+      let more = "";
+      reason = "";
+      if ((res.headers.get("content-type") || "").includes("text/event-stream")) {
+        for (const line of (await res.text()).split("\n")) {
+          if (!line.startsWith("data:")) continue;
+          try { const j = JSON.parse(line.slice(5)); more += j.choices?.[0]?.delta?.content ?? (typeof j.delta === "string" ? j.delta : ""); reason = j.choices?.[0]?.finish_reason || reason; } catch (e) {}
+        }
+      } else {
+        const data = await res.json();
+        if (!res.ok || data.error) break;
+        more = data.reply || "";
+      }
+      if (!more) break;
+      live.content = joinParts(live.content, more); updateLive(live, false);
+    } catch (e) { toast("Couldn't finish the code, type continue"); break; }
+    finally { clearTimeout(timer); }
+  }
+  return live.content;
+}
 async function ask(message) {
   if (busy) return "";
   if (!currentId) {
@@ -1660,7 +1715,7 @@ async function ask(message) {
   busy = true; $("send").disabled = true;
   const stop = startThinking(steps);
   const t0 = performance.now();
-  let reply = "", ms = 0, live = null;
+  let reply = "", ms = 0, live = null, finish = "";
   const requestController = new AbortController();
   const requestTimeout = setTimeout(() => requestController.abort(), 90000);
   try {
@@ -1691,6 +1746,7 @@ async function ask(message) {
           if (!d || d === "[DONE]") continue;
           try {
             const j = JSON.parse(d);
+            finish = j.choices?.[0]?.finish_reason || finish;
             const tok = j.choices?.[0]?.delta?.content ?? (typeof j.delta === "string" ? j.delta : "") ?? "";
             if (tok) {
               if (!live) {
@@ -1715,6 +1771,8 @@ async function ask(message) {
       chat.messages.push(live); renderChat();
       await typeOut(live, reply);
     }
+    clearTimeout(requestTimeout);
+    if (live) reply = await finishReply(live, messages, requestModel, finish);
   } catch (err) {
   ms = stop();
   console.error("Mini API error:", err);
@@ -2092,7 +2150,7 @@ function renderUser() {
 function openChooser(saved) {
   openModal((c, done) => {
     c.classList.add("chooser");
-    c.innerHTML = '<div class="ch-box"><button class="ch-x" aria-label="Close">×</button><h2>Welcome back</h2><p>Choose an account to continue.</p><div id="ch-list"></div><div class="import-sep">OR</div><button class="ch-btn" data-go="in">Log in to another account</button><button class="ch-btn" data-go="up">Create account</button></div>';
+    c.innerHTML = '<div class="ch-box"><button class="ch-x" aria-label="Close">×</button><h2>Welcome back</h2><p>Choose an account to continue.</p><div id="ch-list"></div><div class="import-sep">OR</div><button class="ch-btn" onclick="passkeySignIn()">Use passkey, fingerprint or face</button><button class="ch-btn" data-go="in">Log in to another account</button><button class="ch-btn" data-go="up">Create account</button></div>';
     saved.forEach(a => {
       const row = document.createElement("div"); row.className = "ch-row";
       const initials = a.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
@@ -2114,20 +2172,27 @@ function openAuth(mode, preset) {
   openModal((c, done) => {
     const up = mode === "up";
     c.classList.add("auth");
-    c.innerHTML = '<h2>' + (up ? "Create account" : "Welcome") + '</h2><p>' + (up ? "Sign up to keep your chats, projects and settings under your own account." : "Sign in to open your chats.") + '</p>' +
-      (up ? '<label>Name</label><input id="au-n" autocomplete="name" aria-label="Name" placeholder="Name">' : '') +
-      '<label>Email</label><input id="au-e" type="email" autocomplete="email" aria-label="Email" placeholder="Email" value="' + esc(preset || "") + '">' +
-      '<label>Password</label><input id="au-p" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" aria-label="Password" placeholder="' + (up ? "Password, 6 or more characters" : "Password") + '">' +
-      (up ? '<label>Confirm password</label><input id="au-c" type="password" autocomplete="new-password" aria-label="Confirm password" placeholder="Confirm password">' : '') +
-      '<div class="auth-err" id="au-err"></div><div class="row"><button data-x="0">Cancel</button><button class="primary" id="au-go">' + (up ? "Sign up" : "Sign in") + '</button></div>' +
-      '<div class="auth-switch">' + (up ? 'Already have an account? <a id="au-sw">Sign in</a>' : 'New here? <a id="au-sw">Create an account</a>') + '</div>' +
-      '<div class="auth-note">Accounts are saved in this browser only, so they will not sync to other devices.</div>';
+    const first = !preset;
+    const input = (id, type, auto, label, val) => '<input id="' + id + '" type="' + type + '" autocomplete="' + auto + '" aria-label="' + label + '" placeholder="' + label + '" value="' + esc(val || "") + '">';
+    c.innerHTML = '<div class="au-brand">Mini</div><div class="au-left"><h2>' + (first ? "What will you make?" : up ? "Create account" : "Welcome back") + '</h2><p>Your AI helper for ideas, code and study</p><div class="au-box">' +
+      (first ? '<button class="au-alt" onclick="toast(\'Google sign-in is not set up yet\')">Continue with Google</button><button class="au-alt" onclick="toast(\'Apple sign-in is not set up yet\')">Continue with Apple</button><button class="au-alt" onclick="passkeySignIn()">Use passkey, fingerprint or face</button><div class="au-or">OR</div>' : "") +
+      (!first && up ? input("au-n", "text", "name", "Your name") : "") +
+      input("au-e", "email", "email", "Enter your email", preset) +
+      (first ? "" : input("au-p", "password", up ? "new-password" : "current-password", up ? "Password, 6 or more characters" : "Password")) +
+      (!first && up ? input("au-c", "password", "new-password", "Confirm password") : "") +
+      '<div class="auth-err" id="au-err"></div><button id="au-go">' + (first ? "Continue with email" : up ? "Sign up" : "Sign in") + '</button>' +
+      '<div class="auth-note">Accounts are saved in this browser only, so they will not sync to other devices.</div></div>' +
+      '</div><div class="au-art" aria-hidden="true"></div>';
     const q = id => c.querySelector(id), err = m => { q("#au-err").textContent = m; };
     let working = false;
     const submit = async () => {
       if (working) return;
-      const email = q("#au-e").value.trim().toLowerCase(), pw = q("#au-p").value, list = accountsLoad();
+      const email = q("#au-e").value.trim().toLowerCase(), pw = first ? "" : q("#au-p").value, list = accountsLoad();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err("Enter a valid email address.");
+      if (first) {
+        const next = list.some(a => a.email === email) ? "in" : "up";
+        done(); setTimeout(() => openAuth(next, email), 60); return;
+      }
       working = true; q("#au-go").disabled = true;
       try {
         if (up) {
@@ -2156,20 +2221,54 @@ function openAuth(mode, preset) {
         }
       } finally { working = false; const g = q("#au-go"); if (g) g.disabled = false; }
     };
-    q('[data-x="0"]').onclick = () => done();
     q("#au-go").onclick = submit;
     c.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") submit(); }));
-    q("#au-sw").onclick = () => { done(); setTimeout(() => openAuth(up ? "in" : "up"), 60); };
   });
+}
+// Passkeys: the device checks your fingerprint, face or PIN
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const random = () => crypto.getRandomValues(new Uint8Array(32));
+async function addPasskey() {
+  if (!window.PublicKeyCredential) return toast("This browser does not support passkeys");
+  const a = currentAccount();
+  try {
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: random(), rp: { name: "Mini" },
+      user: { id: random(), name: a.email, displayName: a.name },
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { userVerification: "required", residentKey: "preferred" }, timeout: 60000 } });
+    accountsSave(accountsLoad().map(x => x.email === a.email ? Object.assign(x, { passkey: b64(cred.rawId) }) : x));
+    toast("Passkey added");
+  } catch (e) { toast("Passkey was not added"); }
+}
+function removePasskey() {
+  const a = currentAccount();
+  accountsSave(accountsLoad().map(x => { if (x.email === a.email) delete x.passkey; return x; }));
+  toast("Passkey removed from Mini");
+}
+async function passkeySignIn() {
+  const list = accountsLoad().filter(a => a.passkey);
+  if (!window.PublicKeyCredential) return toast("This browser does not support passkeys");
+  if (!list.length) return toast("Sign in with email first, then add a passkey in your account");
+  try {
+    const cred = await navigator.credentials.get({ publicKey: {
+      challenge: random(), userVerification: "required", timeout: 60000,
+      allowCredentials: list.map(a => ({ type: "public-key", id: unb64(a.passkey) })) } });
+    const a = list.find(x => x.passkey === b64(cred.rawId));
+    if (!a) return toast("No account matches that passkey");
+    localStorage.setItem("mini_session", a.email); location.reload();
+  } catch (e) { toast("Passkey sign in was cancelled"); }
 }
 function openAccount() {
   const a = currentAccount(); if (!a) return openSettings();
   openModal((c, done) => {
     c.innerHTML = '<div class="acct-head"><div class="avatar big">' + avatarHTML(a) + '</div><div><b>' + esc(a.name) + '</b><small>' + esc(a.email) + '</small></div></div>' +
-      '<div class="list"><button data-a="set"><span class="ic" data-i="user"></span>Settings</button><button data-a="exp"><span class="ic" data-i="download"></span>Export all chats</button><button data-a="out"><span class="ic" data-i="logout"></span>Sign out</button><button data-a="del" class="red"><span class="ic" data-i="trash"></span>Delete account</button></div>';
+      '<div class="list"><button data-a="set"><span class="ic" data-i="user"></span>Settings</button><button data-a="exp"><span class="ic" data-i="download"></span>Export all chats</button><button data-a="pk"><span class="ic" data-i="user"></span>' + (a.passkey ? "Remove passkey" : "Add passkey, fingerprint or face") + '</button><button data-a="out"><span class="ic" data-i="logout"></span>Sign out</button><button data-a="del" class="red"><span class="ic" data-i="trash"></span>Delete account</button></div>';
     c.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
       const act = b.dataset.a; done();
       if (act === "set") openSettings();
+      else if (act === "pk") a.passkey ? removePasskey() : addPasskey();
       else if (act === "exp") exportChats();
       else if (act === "out") { localStorage.removeItem("mini_session"); location.reload(); }
       else if (await confirmBox("Delete your account?", "This removes the account and all of its chats from this browser.")) {
