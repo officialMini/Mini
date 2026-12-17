@@ -137,6 +137,7 @@ body.incog .composer{border:1px dashed #3e6bb8}
 .bubble img{max-width:250px;max-height:220px;border-radius:12px;display:block;margin-bottom:8px}
 .meta{font-size:12px;color:var(--muted)}
 
+.coding-progress-note{padding:12px 14px;border:1px solid #343434;border-radius:13px;background:#202020;color:#aaa;font:13px/1.6 Inter,sans-serif;max-width:440px}
 /* Working activity log */
 .think{display:flex;flex-direction:column;gap:16px;padding:8px 0;animation:miniAppear .35s ease both}
 @keyframes miniAppear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
@@ -1222,7 +1223,7 @@ function renderChat() {
     if (m.attach) { const chip = document.createElement("div"); chip.className = "file-chip"; chip.textContent = "📄 " + m.attach.name; bubble.appendChild(chip); }
     const text = document.createElement("div");
     if (m.role === "assistant" && m.incomplete) {
-      text.innerHTML = '<pre class="streaming-code"><code>' + esc(m.content) + '</code></pre>';
+      text.innerHTML = '<div class="coding-progress-note">Mini could not verify that this response is complete. The unfinished code is hidden.</div>';
     } else if (m.role === "assistant") {
       text.innerHTML = fmt(m.content, m.err);
     } else {
@@ -1270,8 +1271,12 @@ function updateLive(m, done) {
   const s = $("stage");
   const near = s.scrollHeight - s.scrollTop - s.clientHeight < 140;
 
-  // Never present a still-generating HTML document as a finished downloadable file.
-  if (!done && needsMore(m.content, "")) {
+  // Keep all Coding mode drafts private until continuation and completion checks finish.
+  if (m.model === "coding" && !done) {
+    box.innerHTML = '<div class="coding-progress-note">Mini is writing and checking your code. The finished file will appear here when it is complete.</div>';
+  } else if (m.incomplete) {
+    box.innerHTML = '<div class="coding-progress-note">Mini could not verify that this code is complete. The unfinished draft is hidden.</div>';
+  } else if (!done && needsMore(m.content, "")) {
     box.innerHTML = '<pre class="streaming-code"><code>' + esc(m.content) + '</code></pre><span class="caret"></span>';
   } else if (m.incomplete) {
     box.innerHTML = '<pre class="streaming-code"><code>' + esc(m.content) + '</code></pre>';
@@ -1505,7 +1510,7 @@ function systemPrompt(chat, model = selectedModel) {
     "Answer directly, with enough detail to be genuinely useful. Keep simple answers concise and expand when the task needs it.",
     "Ask only one useful follow-up question when information is genuinely needed. Do not force a question at the end of every answer or repeat the same follow-up.",
     "If you do not know something, say so honestly. Never invent facts, sources, actions or results. Be clear about what you have and have not actually done.",
-    "You can still help with many topics, including explaining code when someone asks, but do not assume every request is a coding task.",
+    "You can explain code in every mode, but only generate, edit, or output code when the user has explicitly selected Coding mode. In Auto or Fast mode, explain that they should switch to Coding mode for code generation.",
     "Be an all-purpose AI chat assistant first. Do not describe yourself as an HTML, CSS or JavaScript coder."
   ];
 
@@ -1513,7 +1518,7 @@ function systemPrompt(chat, model = selectedModel) {
     p.push("FAST MODE: Prioritise speed. Give the direct answer first, use concise wording, avoid unnecessary reasoning or long introductions, and keep simple answers short. Still be accurate and helpful.");
   }
   if (model === "coding") {
-    p.push("CODING MODE: You are Mini's expert software engineer. Think like a careful senior developer. First understand the existing project, exact request, skill level, and constraints. Preserve existing working features and avoid unnecessary rewrites. Give complete, runnable code rather than fragments when a full file is requested. Never use fake placeholders, TODOs, omitted sections, or pretend code was tested. Check syntax, imports, variable names, event handlers, API shapes, async flows, edge cases, security, accessibility, and mobile layouts before answering. For debugging, identify the likely root cause, explain it briefly, and provide a precise fix. For websites, prefer accessible semantic HTML, responsive CSS, and plain JavaScript unless a framework is requested. Keep secrets and API keys on the server, never in frontend code. If a required file or backend is not visible, ask for it instead of inventing its contents. When asked to edit existing code, return the entire corrected file if requested and clearly state which file it belongs in.");
+    p.push("CODING MODE: Work autonomously through the full requested implementation. Do not show partial drafts. Continue from the exact stopping point whenever output is cut off, then review the entire result for missing sections and correctness before returning it. Give brief progress updates through the activity log; never put unfinished code in progress messages. Think like a careful senior developer. First understand the existing project, exact request, skill level, and constraints. Preserve existing working features and avoid unnecessary rewrites. Give complete, runnable code rather than fragments when a full file is requested. Never use fake placeholders, TODOs, omitted sections, or pretend code was tested. Check syntax, imports, variable names, event handlers, API shapes, async flows, edge cases, security, accessibility, and mobile layouts before answering. For debugging, identify the likely root cause, explain it briefly, and provide a precise fix. For websites, prefer accessible semantic HTML, responsive CSS, and plain JavaScript unless a framework is requested. Keep secrets and API keys on the server, never in frontend code. If a required file or backend is not visible, ask for it instead of inventing its contents. When asked to edit existing code, return the entire corrected file if requested and clearly state which file it belongs in.");
   }
   if (settings.instructions) p.push("User instructions: " + settings.instructions);
   const b = bots.find(x => x.id === chat.botId);
@@ -1802,7 +1807,7 @@ async function ask(message) {
   }
   const chat = currentChat();
   if (userQuestionCount(chat) >= 50) { renderChat(); toast("This chat has reached 50 questions. Continue in a new chat."); return ""; }
-  const requestModel = selectedModel === "coding" || isCodingRequest(message) ? "coding" : selectedModel;
+  const requestModel = selectedModel;
   const hasImg = !!imageData, label = MODELS.find(m => m[0] === selectedModel)[1];
   chat.messages.push({ role: "user", content: message || (attachData ? "Here is a file. Summarize it and tell me what it contains." : "What is in this image?"), image: imageData, attach: attachData });
   save(); // Save each message before waiting for the AI response.
@@ -1813,10 +1818,19 @@ async function ask(message) {
   const lastUser = chat.messages[chat.messages.length - 1];
   if (lastUser && lastUser.attach) steps.push({ ic: "file", t: "Read " + lastUser.attach.name });
   if (chat.messages.length > 2) steps.push({ ic: "list", t: "Read " + (chat.messages.length - 1) + " earlier messages" });
-  if (requestModel === "coding") steps.push({ ic: "code", t: "Planned the code" });
-  steps.push({ ic: "bulb", t: "Thinking it through" }, { ic: "edit", t: "Writing the answer" });
+  if (requestModel === "coding") steps.push(
+    { ic: "list", t: "Understand the requirements" },
+    { ic: "file", t: "Review the existing project context" },
+    { ic: "code", t: "Plan the file structure and features" },
+    { ic: "bulb", t: "Work through the implementation" },
+    { ic: "edit", t: "Write the complete code" },
+    { ic: "code", t: "Check for missing sections and unfinished code" },
+    { ic: "check", t: "Review syntax, logic and mobile layout" },
+    { ic: "spark", t: "Make final fixes and prepare the finished file" }
+  );
+  else steps.push({ ic: "bulb", t: "Thinking it through" }, { ic: "edit", t: "Writing the answer" });
   busy = true; $("send").disabled = true;
-  const stop = startThinking(steps);
+  let stop = startThinking(steps);
   const t0 = performance.now();
   let reply = "", ms = 0, live = null, finish = "";
   const requestController = new AbortController();
@@ -1855,7 +1869,9 @@ async function ask(message) {
               if (!live) {
                 ms = stop();
                 live = { role: "assistant", content: "", model: requestModel, ms, steps };
-                chat.messages.push(live); renderChat();
+                chat.messages.push(live);
+                renderChat();
+                if (requestModel === "coding") stop = startThinking(steps);
               }
               live.content += tok; updateLive(live, false);
               if (voiceStreamActive && isMobileVoice()) voiceStreamPush(tok);
