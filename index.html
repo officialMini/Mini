@@ -1221,8 +1221,20 @@ function renderChat() {
     if (m.image) { const img = document.createElement("img"); img.src = m.image; bubble.appendChild(img); }
     if (m.attach) { const chip = document.createElement("div"); chip.className = "file-chip"; chip.textContent = "📄 " + m.attach.name; bubble.appendChild(chip); }
     const text = document.createElement("div");
-    if (m.role === "assistant") { text.innerHTML = fmt(m.content, m.err); } else text.textContent = m.content;
+    if (m.role === "assistant" && m.incomplete) {
+      text.innerHTML = '<pre class="streaming-code"><code>' + esc(m.content) + '</code></pre>';
+    } else if (m.role === "assistant") {
+      text.innerHTML = fmt(m.content, m.err);
+    } else {
+      text.textContent = m.content;
+    }
     bubble.appendChild(text); wrap.appendChild(bubble);
+    if (m.role === "assistant" && m.incomplete) {
+      const warning = document.createElement("div");
+      warning.className = "meta";
+      warning.textContent = "This code is not complete yet. Ask Mini to continue from where it stopped.";
+      wrap.appendChild(warning);
+    }
     if (m.role === "assistant" && Number.isFinite(Number(m.ms)) && Number(m.ms) > 0) {
       const secs = Math.max(1, Math.round(Number(m.ms) / 1000));
       if (Array.isArray(m.steps) && m.steps.length) {
@@ -1257,10 +1269,15 @@ function updateLive(m, done) {
   const box = wrap.querySelector(".bubble > div"); if (!box) return;
   const s = $("stage");
   const near = s.scrollHeight - s.scrollTop - s.clientHeight < 140;
-  let t = m.content;
-  // close an unfinished code block so it renders as a code card while it streams
-  if ((t.match(/\x60\x60\x60/g) || []).length % 2) t += "\n\x60\x60\x60";
-  box.innerHTML = fmt(t, false) + (done ? "" : '<span class="caret"></span>');
+
+  // Never present a still-generating HTML document as a finished downloadable file.
+  if (!done && needsMore(m.content, "")) {
+    box.innerHTML = '<pre class="streaming-code"><code>' + esc(m.content) + '</code></pre><span class="caret"></span>';
+  } else if (m.incomplete) {
+    box.innerHTML = '<pre class="streaming-code"><code>' + esc(m.content) + '</code></pre>';
+  } else {
+    box.innerHTML = fmt(m.content, false) + (done ? "" : '<span class="caret"></span>');
+  }
   if (near) scrollBottom();
 }
 async function typeOut(m, full) {
@@ -1652,39 +1669,120 @@ function downloadCode() {
 }
 const apiText = m => (m.content || "") + (m.attach ? "\n\n[Attached file: " + m.attach.name + "]\n" + m.attach.text : "");
 function needsMore(text, reason) {
-  return reason === "length" || (text.match(/```/g) || []).length % 2 === 1 ||
-    (/```html|^\s*<!doctype html/i.test(text) && !/<\/html>/i.test(text));
+  const t = String(text || "");
+  const openFence = (t.match(/```/g) || []).length % 2 === 1;
+  const htmlStarted = /<!doctype html|<html\\b/i.test(t);
+  const htmlUnclosed = htmlStarted && !/<\\/html\\s*>/i.test(t);
+  return reason === "length" || openFence || htmlUnclosed;
 }
 function joinParts(a, b) {
   if ((a.match(/```/g) || []).length % 2) b = b.replace(/^\s*```[\w-]*\n/, "");
   for (let n = Math.min(300, a.length, b.length); n > 11; n--) if (a.endsWith(b.slice(0, n))) return a + b.slice(n);
   return a + b;
 }
-// Asks for the rest of a cut-off reply, up to 5 times
+// Continue cut-off replies in bounded chunks and wait out Groq's output-token rate limit.
+const waitFor = ms => new Promise(resolve => setTimeout(resolve, ms));
+function retryDelay(res, data) {
+  const header = Number(res.headers.get("retry-after"));
+  if (Number.isFinite(header) && header > 0) return Math.min(90000, Math.max(1000, header * 1000));
+  const detail = String(data?.error || data?.details || "");
+  const match = detail.match(/try again in\\s*(\\d+(?:\\.\\d+)?)\\s*(ms|s|sec|seconds)?/i);
+  if (match) return Math.min(90000, Math.max(1500, Number(match[1]) * (match[2]?.toLowerCase() === "ms" ? 1 : 1000)));
+  // Groq's OTPM window is per minute. Leave a little margin for the window to reset.
+  return 65000;
+}
 async function finishReply(live, messages, model, reason) {
-  for (let i = 0; i < 5 && needsMore(live.content, reason); i++) {
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 90000);
-    try {
-      const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
-        body: JSON.stringify({ model, stream: false, messages: messages.concat({ role: "assistant", content: live.content },
-          { role: "user", content: "Your reply was cut off. Continue from the exact character where it stopped. Do not repeat or explain anything. Finish all the code and close the code block." }) }) });
-      let more = "";
-      reason = "";
-      if ((res.headers.get("content-type") || "").includes("text/event-stream")) {
-        for (const line of (await res.text()).split("\n")) {
-          if (!line.startsWith("data:")) continue;
-          try { const j = JSON.parse(line.slice(5)); more += j.choices?.[0]?.delta?.content ?? (typeof j.delta === "string" ? j.delta : ""); reason = j.choices?.[0]?.finish_reason || reason; } catch (e) {}
+  let completed = true;
+  let continuationCount = 0;
+  const maxContinuations = 12;
+
+  while (needsMore(live.content, reason) && continuationCount < maxContinuations) {
+    let more = "";
+    let succeeded = false;
+    let rateRetries = 0;
+
+    while (!succeeded && rateRetries <= 3) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 90000);
+      try {
+        const res = await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: ctl.signal,
+          body: JSON.stringify({
+            model,
+            stream: false,
+            messages: messages.concat(
+              { role: "assistant", content: live.content },
+              { role: "user", content: "Continue the existing answer from its exact stopping point. Output only the missing continuation. Do not repeat any earlier text, do not add an introduction, and finish the complete HTML document and any open code fence." }
+            )
+          })
+        });
+
+        const ctype = res.headers.get("content-type") || "";
+        if (ctype.includes("text/event-stream")) {
+          const raw = await res.text();
+          let finish = "";
+          for (const line of raw.split("\n")) {
+            if (!line.startsWith("data:")) continue;
+            try {
+              const j = JSON.parse(line.slice(5));
+              more += j.choices?.[0]?.delta?.content ?? (typeof j.delta === "string" ? j.delta : "");
+              finish = j.choices?.[0]?.finish_reason || finish;
+            } catch (e) {}
+          }
+          reason = finish;
+          if (!res.ok) throw new Error("Continuation request failed (" + res.status + ").");
+          succeeded = !!more;
+        } else {
+          let data = {};
+          try { data = await res.json(); } catch (e) {}
+          if (res.status === 429) {
+            if (rateRetries >= 3) throw new Error(data.error || "Groq rate limit is still active.");
+            const delay = retryDelay(res, data);
+            toast("Groq's token limit is full. Mini will resume in " + Math.ceil(delay / 1000) + " seconds.");
+            await waitFor(delay);
+            rateRetries++;
+            continue;
+          }
+          if (!res.ok || data.error) throw new Error(data.error || "Continuation request failed (" + res.status + ").");
+          more = data.reply || "";
+          reason = data.finish_reason || "";
+          succeeded = !!more.trim();
         }
-      } else {
-        const data = await res.json();
-        if (!res.ok || data.error) break;
-        more = data.reply || "";
+      } catch (e) {
+        if (e.name === "AbortError") throw new Error("Mini timed out while continuing the code.");
+        throw e;
+      } finally {
+        clearTimeout(timer);
       }
-      if (!more) break;
-      live.content = joinParts(live.content, more); updateLive(live, false);
-    } catch (e) { toast("Couldn't finish the code, type continue"); break; }
-    finally { clearTimeout(timer); }
+    }
+
+    if (!succeeded || !more.trim()) {
+      completed = false;
+      break;
+    }
+
+    const previousLength = live.content.length;
+    live.content = joinParts(live.content, more);
+    continuationCount++;
+
+    if (live.content.length <= previousLength) {
+      completed = false;
+      break;
+    }
+
+    updateLive(live, false);
   }
+
+  if (needsMore(live.content, reason)) completed = false;
+  live.incomplete = !completed;
+
+  if (!completed) {
+    toast("Mini reached Groq's generation limit before the file was complete. Send “continue” to resume.");
+  }
+
+  updateLive(live, true);
   return live.content;
 }
 async function ask(message) {
